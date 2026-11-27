@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --cream: #FAF7F2;
+    --cream-light: #FDFBF7;
+    --forest: #1F4D3A;
+    --forest-hover: #173C2D;
+    --forest-light: #EBF3EF;
+    --forest-subtle: #D5E5DE;
+    --terracotta: #C8553D;
+    --terracotta-hover: #B24731;
+    --terracotta-light: #FBF0ED;
+    --charcoal: #222222;
+    --charcoal-muted: #555555;
+    --charcoal-light: #777777;
+    --border-warm: #E6E1D8;
+    --border-light: #F0EDE6;
+    --card-bg: #FFFFFF;
+  }
+
+  body {
+    background-color: var(--cream);
+    color: var(--charcoal);
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, .font-serif-brand {
+    font-family: var(--font-playfair), Georgia, serif;
+  }
+}
+
+/* Custom utility colors */
+.bg-cream { background-color: #FAF7F2; }
+.bg-cream-light { background-color: #FDFBF7; }
+.bg-forest { background-color: #1F4D3A; }
+.bg-forest:hover { background-color: #173C2D; }
+.bg-forest-light { background-color: #EBF3EF; }
+.bg-forest-subtle { background-color: #D5E5DE; }
+.bg-terracotta { background-color: #C8553D; }
+.bg-terracotta:hover { background-color: #B24731; }
+.bg-terracotta-light { background-color: #FBF0ED; }
+
+.text-forest { color: #1F4D3A; }
+.text-forest-hover:hover { color: #173C2D; }
+.text-terracotta { color: #C8553D; }
+.text-charcoal { color: #222222; }
+.text-charcoal-muted { color: #666666; }
+.text-charcoal-light { color: #888888; }
+
+.border-warm { border-color: #E6E1D8; }
+.border-light { border-color: #F0EDE6; }
+.border-forest { border-color: #1F4D3A; }
+.border-terracotta { border-color: #C8553D; }
+
+/* Mobile tap target helpers */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Hide scrollbar for category and media carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
