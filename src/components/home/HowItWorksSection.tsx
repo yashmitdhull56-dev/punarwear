@@ -1,40 +1,38 @@
 import React from 'react';
-import { Camera, Truck, RotateCcw } from 'lucide-react';
+
+const steps = [
+  {
+    num: '01',
+    title: 'Daylight Verification',
+    desc: 'Sellers shoot 4 raw daylight photos and 1 natural drape video. Zero filters, zero editing. Reviewed before listing goes live.',
+    tag: 'No Listing Fee',
+    color: 'bg-[#1F4D3A]',
+  },
+  {
+    num: '02',
+    title: 'Escrow & Doorstep Courier',
+    desc: 'Buyer pays into our secure escrow. We schedule pickup from the seller and deliver to the buyer. Zero contact between parties.',
+    tag: '100% Anonymous',
+    color: 'bg-[#C8553D]',
+  },
+  {
+    num: '03',
+    title: '5-Day Review & Payout',
+    desc: "Buyer has 5 days to inspect and raise returns with an unboxing video. After the window, payout goes directly to seller's UPI or bank.",
+    tag: 'Verified Transfer',
+    color: 'bg-[#1F4D3A]',
+  },
+];
 
 export const HowItWorksSection: React.FC = () => {
-  const steps = [
-    {
-      num: '01',
-      title: 'Daylight Verification',
-      desc: 'Sellers upload 4 raw daylight photos and 1 authentic drape video. Unfiltered and unedited.',
-      tag: 'Zero Listing Fee',
-    },
-    {
-      num: '02',
-      title: 'Doorstep Courier & Escrow',
-      desc: 'Buyer prepays into platform escrow. We dispatch door-to-door courier. Zero contact exchange.',
-      tag: '100% Anonymous',
-    },
-    {
-      num: '03',
-      title: '5-Day Review & Payout',
-      desc: 'Buyer inspects with an unboxing video. Payout transfers automatically to the seller’s UPI/bank.',
-      tag: 'Verified Transfer',
-    },
-  ];
-
   return (
-    <section className="py-16 sm:py-24 bg-white border-t border-[#E6E1D8]">
+    <section className="bg-[#1A3328] py-16 sm:py-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mx-auto text-center mb-14 space-y-2">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1F4D3A]">
-            The Protocol
-          </span>
-          <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold text-[#222222]">
-            How Punarwear Works
-          </h2>
-          <p className="text-xs sm:text-sm text-[#666666] leading-relaxed">
-            Eliminating the friction, fraud, and awkward chats of traditional resale through structured escrow.
+        <div className="max-w-xl mb-14">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#C8553D]">The Protocol</span>
+          <h2 className="font-serif-brand text-2xl sm:text-4xl text-white mt-2 tracking-tight">How Punarwear Works</h2>
+          <p className="text-sm text-white/50 mt-3 leading-relaxed font-light">
+            Structured escrow eliminates the friction, fraud, and awkward negotiations of traditional resale.
           </p>
         </div>
 
@@ -42,28 +40,21 @@ export const HowItWorksSection: React.FC = () => {
           {steps.map((st) => (
             <div
               key={st.num}
-              className="bg-[#FAF7F2] p-7 border border-[#E0DCD3] flex flex-col justify-between space-y-6"
+              className="bg-white/5 border border-white/10 p-7 space-y-5 hover:bg-white/8 transition-colors"
             >
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-2xl font-bold text-[#1F4D3A]">
-                    {st.num}
-                  </span>
-                  <span className="text-[10px] tracking-widest uppercase font-semibold text-[#555555] border border-[#D9D4CB] bg-white px-2 py-0.5 rounded-[2px]">
-                    {st.tag}
-                  </span>
-                </div>
-
-                <h3 className="font-serif-brand text-lg font-bold text-[#222222]">
-                  {st.title}
-                </h3>
-
-                <p className="text-xs text-[#666666] leading-relaxed">
-                  {st.desc}
-                </p>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-3xl font-bold text-white/20">{st.num}</span>
+                <span className="text-[9px] tracking-widest uppercase font-semibold text-white/50 border border-white/15 px-2.5 py-1 rounded-[2px]">
+                  {st.tag}
+                </span>
               </div>
 
-              <div className="h-0.5 w-8 bg-[#1F4D3A]" />
+              <div className={`w-6 h-0.5 ${st.color}`} />
+
+              <div>
+                <h3 className="font-serif-brand text-lg text-white font-bold">{st.title}</h3>
+                <p className="text-xs text-white/50 mt-2 leading-relaxed font-light">{st.desc}</p>
+              </div>
             </div>
           ))}
         </div>
