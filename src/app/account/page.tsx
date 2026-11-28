@@ -16,8 +16,8 @@ export default function AccountPage() {
   const [selectedOrderForReturn, setSelectedOrderForReturn] = useState<string | null>(null);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
 
-  // Filter orders for current buyer (Neha)
-  const myOrders = orders.filter((o) => o.buyerId === currentUserId || o.buyerId === 'buyer_neha');
+  // Filter orders for current buyer session
+  const myOrders = orders.filter((o) => o.buyerId === currentUserId || !o.buyerId || o.buyerId === 'usr_buyer');
 
   const handleReturnSubmit = (data: {
     orderId: string;
@@ -36,17 +36,17 @@ export default function AccountPage() {
       <div className="bg-white rounded-3xl border border-warm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full bg-forest-light text-forest flex items-center justify-center font-bold text-xl font-serif-brand">
-            NS
+            <User className="w-7 h-7 text-forest" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-serif-brand text-2xl font-bold text-charcoal">Neha Sharma</h1>
+              <h1 className="font-serif-brand text-2xl font-bold text-charcoal">My Wardrobe Account</h1>
               <span className="text-xs font-medium bg-forest-light text-forest px-2.5 py-0.5 rounded-full">
-                Buyer Profile
+                Buyer Member
               </span>
             </div>
             <p className="text-xs text-charcoal-muted mt-0.5">
-              Gurugram, Haryana • 9988776655 • Escrow Protected Member
+              Escrow Protected Resale Orders • 5-Day Dispute Guarantee
             </p>
           </div>
         </div>
@@ -57,6 +57,12 @@ export default function AccountPage() {
             className="text-xs bg-forest text-white px-4 py-2 rounded-full font-medium hover:bg-forest-hover transition-colors"
           >
             Shop Wardrobe
+          </Link>
+          <Link
+            href="/seller/onboarding"
+            className="text-xs border border-warm text-charcoal px-4 py-2 rounded-full font-medium hover:bg-[#FAF7F2] transition-colors"
+          >
+            Sell Clothes
           </Link>
         </div>
       </div>
@@ -98,73 +104,71 @@ export default function AccountPage() {
                 {/* Order Top Bar */}
                 <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between border-b border-warm bg-[#FAF7F2]/60 gap-3">
                   <div>
-                    <span className="text-[11px] font-mono text-charcoal-muted block">
-                      Order #{ord.id} • Placed on {new Date(ord.createdAt).toLocaleDateString('en-IN')}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs font-bold text-charcoal">Order #{ord.id}</span>
+                      <OrderStatusBadge status={ord.status} />
+                    </div>
                     <p className="text-xs text-charcoal-muted mt-0.5">
-                      Total: <strong className="text-charcoal">₹{ord.totalAmountPaid.toLocaleString('en-IN')}</strong> (via Razorpay Escrow)
+                      Placed on {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • Paid ₹{ord.totalAmountPaid}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <OrderStatusBadge status={ord.status} />
-
-                    {/* Return Action Button if eligible */}
-                    {canRequestReturn && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setExpandedOrderId(isExpanded ? null : ord.id)}
+                      className="text-xs text-forest hover:underline font-medium"
+                    >
+                      {isExpanded ? 'Hide Tracking Timeline' : 'Track Order'}
+                    </button>
+                    {canRequestReturn && ord.status === 'delivered' && (
                       <Button
-                        variant="accent"
                         size="sm"
+                        variant="accent"
                         onClick={() => setSelectedOrderForReturn(ord.id)}
-                        className="text-xs"
                       >
-                        <RotateCcw className="w-3.5 h-3.5 mr-1" />
-                        <span>Request 5-Day Return</span>
+                        Request Return
                       </Button>
                     )}
                   </div>
                 </div>
 
-                {/* Order Body */}
-                <div className="p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                  <div className="flex gap-4 items-center">
-                    <div className="relative w-16 h-20 rounded-xl overflow-hidden bg-[#FAF7F2] border border-warm flex-shrink-0">
-                      <Image
-                        src={ord.listing.media.frontPhoto}
-                        alt={ord.listing.title}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-sm text-charcoal">{ord.listing.title}</h4>
-                      <p className="text-xs text-charcoal-muted mt-0.5">
-                        Size {ord.listing.size} • {ord.listing.condition} • {ord.listing.category}
-                      </p>
-                      <p className="text-xs text-charcoal-light mt-1">
-                        Courier: <span className="text-charcoal font-medium">{ord.courierName}</span> ({ord.trackingNumber})
-                      </p>
-                    </div>
+                {/* Product Detail Card */}
+                <div className="p-4 sm:p-5 flex gap-4 items-center">
+                  <div className="relative w-20 h-24 rounded-xl overflow-hidden bg-[#FAF7F2] border border-warm flex-shrink-0">
+                    <Image
+                      src={ord.listing.media.frontPhoto}
+                      alt={ord.listing.title}
+                      fill
+                      className="object-cover"
+                    />
                   </div>
-
-                  <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-                    <button
-                      onClick={() => setExpandedOrderId(isExpanded ? null : ord.id)}
-                      className="text-xs font-medium text-forest hover:underline"
-                    >
-                      {isExpanded ? 'Hide Timeline ▲' : 'Track Shipment ▼'}
-                    </button>
-                    <Link
-                      href={`/product/${ord.listingId}`}
-                      className="text-xs bg-[#FAF7F2] border border-warm px-3 py-1.5 rounded-full hover:border-forest text-charcoal"
-                    >
-                      View Item
-                    </Link>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-serif-brand font-bold text-base text-charcoal truncate">
+                      {ord.listing.title}
+                    </h3>
+                    <p className="text-xs text-charcoal-muted mt-0.5">
+                      Size: {ord.listing.size} • Condition: {ord.listing.condition}
+                    </p>
+                    <div className="flex items-center gap-3 mt-2 text-xs">
+                      <span className="font-mono font-bold text-forest">₹{ord.itemPrice}</span>
+                      <span className="text-charcoal-light">•</span>
+                      <span className="text-charcoal-muted">Courier: {ord.courierName || 'NimbusPost Delhivery'}</span>
+                      {ord.trackingNumber && (
+                        <>
+                          <span className="text-charcoal-light">•</span>
+                          <span className="font-mono text-charcoal">{ord.trackingNumber}</span>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                {/* Expanded Timeline Accordion */}
+                {/* Expandable Order Timeline */}
                 {isExpanded && (
-                  <div className="p-4 sm:p-5 border-t border-warm bg-[#FAF7F2]/40">
+                  <div className="p-4 sm:p-6 bg-[#FDFBF7] border-t border-warm">
+                    <h4 className="font-semibold text-xs uppercase tracking-wider text-charcoal mb-4">
+                      Live Delivery Progress
+                    </h4>
                     <OrderTimeline
                       status={ord.status}
                       deliveredAt={ord.deliveredAt}
@@ -192,4 +196,3 @@ export default function AccountPage() {
     </div>
   );
 }
-

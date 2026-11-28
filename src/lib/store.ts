@@ -11,17 +11,11 @@ import {
   UserRole,
   OrderStatus,
 } from '@/types';
-import {
-  SAMPLE_LISTINGS,
-  SAMPLE_ORDERS,
-  SAMPLE_RETURNS,
-  SAMPLE_SELLER_PROFILE,
-  SAMPLE_SELLER_PROFILE_2,
-  INITIAL_SETTINGS,
-} from './mock-data';
+import { INITIAL_SETTINGS } from './mock-data';
 import { calculateSellerPayout } from './commission';
+import { supabase, isSupabaseConfigured } from './supabase/client';
 
-const STORAGE_KEY = 'punarwear_state_v1';
+const STORAGE_KEY = 'punarwear_state_v2';
 
 interface StoreState {
   listings: Listing[];
@@ -31,19 +25,21 @@ interface StoreState {
   settings: PlatformSettings;
   currentRole: UserRole;
   currentUserId: string;
+  isLoaded: boolean;
 }
 
+// Clean production initial state with ZERO fake products or demo data
 const initialState: StoreState = {
-  listings: SAMPLE_LISTINGS,
-  orders: SAMPLE_ORDERS,
-  returns: SAMPLE_RETURNS,
-  sellers: [SAMPLE_SELLER_PROFILE, SAMPLE_SELLER_PROFILE_2],
+  listings: [],
+  orders: [],
+  returns: [],
+  sellers: [],
   settings: INITIAL_SETTINGS,
   currentRole: 'buyer',
-  currentUserId: 'buyer_neha',
+  currentUserId: 'usr_guest',
+  isLoaded: false,
 };
 
-// Singleton in-memory state for client-side reactivity
 let globalState: StoreState = initialState;
 const listeners = new Set<(state: StoreState) => void>();
 
@@ -58,16 +54,89 @@ function notify() {
   listeners.forEach((listener) => listener({ ...globalState }));
 }
 
-export function initializeStore() {
+export async function initializeStore() {
   if (typeof window === 'undefined') return;
+
+  // 1. Try local storage first for instant render
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
-      globalState = { ...initialState, ...JSON.parse(saved) };
+      const parsed = JSON.parse(saved);
+      globalState = {
+        ...initialState,
+        ...parsed,
+        isLoaded: true,
+      };
+    } else {
+      globalState = { ...initialState, isLoaded: true };
     }
   } catch {
-    globalState = initialState;
+    globalState = { ...initialState, isLoaded: true };
   }
+
+  // 2. If Supabase is configured with real credentials, fetch live data from Supabase
+  if (isSupabaseConfigured()) {
+    try {
+      const { data: dbListings, error: listingsErr } = await supabase
+        .from('listings')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!listingsErr && dbListings) {
+        // Map snake_case database rows to TypeScript Listing objects
+        const formattedListings: Listing[] = dbListings.map((row: any) => ({
+          id: row.id,
+          sellerId: row.seller_id,
+          title: row.title,
+          description: row.description,
+          category: row.category,
+          subcategory: row.subcategory,
+          brand: row.brand,
+          size: row.size,
+          genderFit: row.gender_fit,
+          colour: row.colour,
+          material: row.material,
+          condition: row.condition,
+          ageOfItem: row.age_of_item,
+          price: Number(row.price),
+          originalPrice: row.original_price ? Number(row.original_price) : undefined,
+          status: row.status,
+          rejectionReason: row.rejection_reason,
+          removalReason: row.removal_reason,
+          media: typeof row.media === 'string' ? JSON.parse(row.media) : row.media,
+          shippingPaidBy: row.shipping_paid_by,
+          viewsCount: row.views_count,
+          likesCount: row.likes_count,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        }));
+        globalState.listings = formattedListings;
+      }
+
+      // Fetch platform settings from Supabase if present
+      const { data: dbSettings } = await supabase
+        .from('platform_settings')
+        .select('*')
+        .single();
+
+      if (dbSettings) {
+        globalState.settings = {
+          minListingPrice: Number(dbSettings.min_listing_price ?? 100),
+          flatShippingFee: Number(dbSettings.flat_shipping_fee ?? 70),
+          returnWindowDays: Number(dbSettings.return_window_days ?? 5),
+          tier1Max: Number(dbSettings.tier1_max ?? 100),
+          tier1Fee: Number(dbSettings.tier1_fee ?? 5),
+          tier2Max: Number(dbSettings.tier2_max ?? 500),
+          tier2Fee: Number(dbSettings.tier2_fee ?? 20),
+          tier3Fee: Number(dbSettings.tier3_fee ?? 50),
+        };
+      }
+    } catch (e) {
+      console.warn('Supabase initial fetch skipped or failed:', e);
+    }
+  }
+
+  notify();
 }
 
 export function useStore() {
@@ -104,22 +173,55 @@ export function useStore() {
     return state.listings.filter((l) => l.sellerId === sellerId);
   };
 
-  const addListing = (listing: Omit<Listing, 'id' | 'createdAt' | 'updatedAt' | 'viewsCount' | 'likesCount'>): Listing => {
+  const addListing = async (
+    listing: Omit<Listing, 'id' | 'createdAt' | 'updatedAt' | 'viewsCount' | 'likesCount'>
+  ): Promise<Listing> => {
+    const newId = `pnr_${Date.now()}`;
     const newListing: Listing = {
       ...listing,
-      id: `pnr-${Date.now()}`,
+      id: newId,
       status: 'pending', // strict rule: all new listings start pending review
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       viewsCount: 0,
       likesCount: 0,
     };
+
     globalState.listings = [newListing, ...globalState.listings];
     notify();
+
+    // Persist to Supabase if configured
+    if (isSupabaseConfigured()) {
+      try {
+        await supabase.from('listings').insert({
+          id: newId,
+          seller_id: listing.sellerId,
+          title: listing.title,
+          description: listing.description,
+          category: listing.category,
+          subcategory: listing.subcategory,
+          brand: listing.brand,
+          size: listing.size,
+          gender_fit: listing.genderFit,
+          colour: listing.colour,
+          material: listing.material,
+          condition: listing.condition,
+          age_of_item: listing.ageOfItem,
+          price: listing.price,
+          original_price: listing.originalPrice,
+          status: 'pending',
+          media: listing.media,
+          shipping_paid_by: listing.shippingPaidBy,
+        });
+      } catch (err) {
+        console.error('Failed to sync listing to Supabase:', err);
+      }
+    }
+
     return newListing;
   };
 
-  const updateListingStatus = (id: string, status: Listing['status'], reason?: string) => {
+  const updateListingStatus = async (id: string, status: Listing['status'], reason?: string) => {
     globalState.listings = globalState.listings.map((item) => {
       if (item.id === id) {
         return {
@@ -133,9 +235,27 @@ export function useStore() {
       return item;
     });
     notify();
+
+    if (isSupabaseConfigured()) {
+      try {
+        await supabase
+          .from('listings')
+          .update({
+            status,
+            rejection_reason: status === 'rejected' ? reason : undefined,
+            removal_reason: status === 'removed' ? reason : undefined,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', id);
+      } catch (err) {
+        console.error('Failed to update listing in Supabase:', err);
+      }
+    }
   };
 
-  const createOrder = (orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt' | 'sellerPayoutAmount' | 'payoutStatus'>): Order => {
+  const createOrder = (
+    orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt' | 'sellerPayoutAmount' | 'payoutStatus'>
+  ): Order => {
     const payoutCalc = calculateSellerPayout({
       itemPrice: orderData.itemPrice,
       shippingPaidBy: orderData.shippingPaidBy,
@@ -159,6 +279,30 @@ export function useStore() {
 
     globalState.orders = [newOrder, ...globalState.orders];
     notify();
+
+    if (isSupabaseConfigured()) {
+      try {
+        supabase.from('orders').insert({
+          id: newOrder.id,
+          buyer_id: orderData.buyerId,
+          listing_id: orderData.listingId,
+          item_price: orderData.itemPrice,
+          shipping_fee: orderData.shippingFee,
+          shipping_paid_by: orderData.shippingPaidBy,
+          commission_amount: orderData.commissionAmount,
+          total_amount_paid: orderData.totalAmountPaid,
+          status: 'paid',
+          shipping_address: orderData.shippingAddress,
+          tracking_number: orderData.trackingNumber,
+          courier_name: orderData.courierName,
+          seller_payout_amount: payoutCalc.netPayout,
+          payout_status: 'pending',
+        });
+      } catch (err) {
+        console.error('Failed to sync order to Supabase:', err);
+      }
+    }
+
     return newOrder;
   };
 
@@ -172,7 +316,6 @@ export function useStore() {
 
         if (status === 'delivered') {
           deliveredAt = now.toISOString();
-          // 5 days return window
           returnWindowEndsAt = new Date(now.getTime() + state.settings.returnWindowDays * 86400000).toISOString();
         }
 
@@ -194,6 +337,14 @@ export function useStore() {
       return ord;
     });
     notify();
+
+    if (isSupabaseConfigured()) {
+      try {
+        supabase.from('orders').update({ status, updated_at: now.toISOString() }).eq('id', orderId);
+      } catch (err) {
+        console.error('Failed to sync order update to Supabase:', err);
+      }
+    }
   };
 
   const requestReturn = (data: {
@@ -216,9 +367,26 @@ export function useStore() {
     };
 
     globalState.returns = [newReturn, ...globalState.returns];
-    // update order state to return_requested
     updateOrderStatus(data.orderId, 'return_requested');
     notify();
+
+    if (isSupabaseConfigured()) {
+      try {
+        supabase.from('return_requests').insert({
+          id: newReturn.id,
+          order_id: data.orderId,
+          buyer_id: state.currentUserId,
+          reason: data.reason,
+          notes: data.notes,
+          photos: data.photos,
+          unboxing_video_url: data.unboxingVideoUrl,
+          status: 'pending',
+        });
+      } catch (err) {
+        console.error('Failed to sync return request to Supabase:', err);
+      }
+    }
+
     return newReturn;
   };
 
@@ -240,7 +408,6 @@ export function useStore() {
 
     if (approved) {
       updateOrderStatus(ret.orderId, 'return_approved');
-      // If approved and seller fault, recalculate payout if anything is to be deducted/withheld
       if (sellerFault) {
         globalState.orders = globalState.orders.map((o) => {
           if (o.id === ret.orderId) {
@@ -269,7 +436,9 @@ export function useStore() {
           ...s,
           warningsCount,
           isSuspended,
-          suspensionReason: isSuspended ? `Suspended automatically after 3 policy warnings: ${reason}` : s.suspensionReason,
+          suspensionReason: isSuspended
+            ? `Suspended automatically after 3 policy warnings: ${reason}`
+            : s.suspensionReason,
         };
       }
       return s;
@@ -313,18 +482,44 @@ export function useStore() {
   };
 
   const updateSellerProfile = (sellerId: string, updates: Partial<SellerProfile>) => {
-    globalState.sellers = globalState.sellers.map((s) => (s.id === sellerId ? { ...s, ...updates } : s));
+    const existingIndex = globalState.sellers.findIndex((s) => s.id === sellerId);
+    if (existingIndex >= 0) {
+      globalState.sellers[existingIndex] = { ...globalState.sellers[existingIndex], ...updates };
+    } else {
+      const newSeller: SellerProfile = {
+        id: sellerId,
+        userId: globalState.currentUserId,
+        businessOrDisplayName: updates.businessOrDisplayName || 'Seller',
+        phone: updates.phone || '',
+        pickupAddress: updates.pickupAddress || {
+          fullName: updates.businessOrDisplayName || '',
+          phone: updates.phone || '',
+          addressLine1: '',
+          city: '',
+          state: '',
+          pincode: '',
+        },
+        payoutType: updates.payoutType || 'upi',
+        payoutUpiId: updates.payoutUpiId,
+        payoutBankDetails: updates.payoutBankDetails,
+        shippingPreference: updates.shippingPreference || 'buyer',
+        warningsCount: 0,
+        isSuspended: false,
+        createdAt: new Date().toISOString(),
+      };
+      globalState.sellers = [newSeller, ...globalState.sellers];
+    }
     notify();
   };
 
   const setRole = (role: UserRole) => {
     globalState.currentRole = role;
     if (role === 'buyer') {
-      globalState.currentUserId = 'buyer_neha';
+      globalState.currentUserId = 'usr_buyer';
     } else if (role === 'seller') {
-      globalState.currentUserId = 'seller_001';
+      globalState.currentUserId = 'usr_seller';
     } else {
-      globalState.currentUserId = 'admin_super';
+      globalState.currentUserId = 'usr_admin';
     }
     notify();
   };
@@ -348,4 +543,3 @@ export function useStore() {
     setRole,
   };
 }
-

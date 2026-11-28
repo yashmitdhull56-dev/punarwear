@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { ReturnReason } from '@/types';
 import { Button } from '@/components/ui/Button';
-import { AlertCircle, Video, Camera, Upload, X, ShieldAlert, Sparkles } from 'lucide-react';
+import { AlertCircle, Video, Camera, Upload, X, ShieldAlert, Loader2 } from 'lucide-react';
+import { uploadMediaFile } from '@/lib/supabase/storage';
 
 interface ReturnRequestModalProps {
   orderId: string;
@@ -30,20 +31,43 @@ export const ReturnRequestModal: React.FC<ReturnRequestModalProps> = ({
   const [photo2, setPhoto2] = useState('');
   const [unboxingVideoUrl, setUnboxingVideoUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleQuickFill = () => {
-    setNotes('Item received has an unlisted stain near the collar and fabric texture is significantly rougher than depicted in the listing photos.');
-    setPhoto1('https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800');
-    setPhoto2('https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800');
-    setUnboxingVideoUrl('https://assets.mixkit.co/videos/preview/mixkit-folds-of-a-cotton-shirt-under-daylight-41885-large.mp4');
+  const handlePhotoUpload = async (file: File) => {
+    try {
+      setIsUploadingPhoto(true);
+      const url = await uploadMediaFile(file, 'return-media');
+      if (!photo1) {
+        setPhoto1(url);
+      } else {
+        setPhoto2(url);
+      }
+    } catch (e) {
+      alert('Photo upload failed. Please try again.');
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
+
+  const handleVideoUpload = async (file: File) => {
+    try {
+      setIsUploadingVideo(true);
+      const url = await uploadMediaFile(file, 'return-media');
+      setUnboxingVideoUrl(url);
+    } catch (e) {
+      alert('Video upload failed. Please try again.');
+    } finally {
+      setIsUploadingVideo(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!notes.trim() || !unboxingVideoUrl.trim() || !photo1.trim()) {
-      alert('Please provide notes, at least one photo, and the mandatory unboxing video URL.');
+      alert('Please provide detailed notes, at least one evidence photo, and the mandatory unboxing video.');
       return;
     }
 
@@ -101,7 +125,7 @@ export const ReturnRequestModal: React.FC<ReturnRequestModalProps> = ({
             <label className="block font-medium text-charcoal mb-1">Details & Discrepancies</label>
             <textarea
               rows={3}
-              placeholder="Explain how the item differs from the listed photos and description..."
+              placeholder="Explain exactly how the item received differs from the listed photos and description..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full bg-white border border-warm rounded-lg p-2.5 text-charcoal text-xs sm:text-sm focus:outline-none focus:border-forest"
@@ -111,23 +135,29 @@ export const ReturnRequestModal: React.FC<ReturnRequestModalProps> = ({
 
           {/* Proof Photos */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="font-medium text-charcoal flex items-center gap-1.5">
+            <label className="font-medium text-charcoal flex items-center justify-between">
+              <span className="flex items-center gap-1.5">
                 <Camera className="w-4 h-4 text-forest" />
-                <span>Evidence Photos (Discrepancy Close-ups)</span>
+                <span>Evidence Photos (Close-up of defect/mismatch)</span>
+              </span>
+              <label className="cursor-pointer text-[11px] text-forest font-semibold flex items-center gap-1 hover:underline">
+                {isUploadingPhoto ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                <span>Upload Photo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={isUploadingPhoto}
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handlePhotoUpload(f);
+                  }}
+                />
               </label>
-              <button
-                type="button"
-                onClick={handleQuickFill}
-                className="text-[11px] text-forest hover:underline flex items-center gap-1"
-              >
-                <Sparkles className="w-3 h-3 text-terracotta" />
-                <span>Auto-fill Proof</span>
-              </button>
-            </div>
+            </label>
             <input
               type="text"
-              placeholder="Photo 1 URL (flaw or tag mismatch)..."
+              placeholder="Photo 1 URL (or upload above)..."
               value={photo1}
               onChange={(e) => setPhoto1(e.target.value)}
               className="w-full bg-white border border-warm rounded-lg p-2 text-xs text-charcoal focus:outline-none focus:border-forest"
@@ -144,13 +174,29 @@ export const ReturnRequestModal: React.FC<ReturnRequestModalProps> = ({
 
           {/* Mandatory Unboxing Video */}
           <div>
-            <label className="block font-medium text-charcoal mb-1 flex items-center gap-1.5">
-              <Video className="w-4 h-4 text-terracotta" />
-              <span>Mandatory Unboxing Video URL</span>
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="font-medium text-charcoal flex items-center gap-1.5">
+                <Video className="w-4 h-4 text-terracotta" />
+                <span>Mandatory Unboxing Video</span>
+              </label>
+              <label className="cursor-pointer text-[11px] text-forest font-semibold flex items-center gap-1 hover:underline">
+                {isUploadingVideo ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                <span>Upload Video</span>
+                <input
+                  type="file"
+                  accept="video/*"
+                  disabled={isUploadingVideo}
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleVideoUpload(f);
+                  }}
+                />
+              </label>
+            </div>
             <input
               type="text"
-              placeholder="Video URL or uploaded link showing parcel opening..."
+              placeholder="Unboxing video link or upload above showing parcel seal intact..."
               value={unboxingVideoUrl}
               onChange={(e) => setUnboxingVideoUrl(e.target.value)}
               className="w-full bg-white border border-warm rounded-lg p-2.5 text-xs text-charcoal focus:outline-none focus:border-forest"
@@ -174,4 +220,3 @@ export const ReturnRequestModal: React.FC<ReturnRequestModalProps> = ({
     </div>
   );
 };
-

@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
 import { ProductCard } from '@/components/product/ProductCard';
-import { Tag, ArrowRight } from 'lucide-react';
+import { Tag, ArrowRight, Sparkles } from 'lucide-react';
 
 export const Under500Section: React.FC = () => {
   const { getPublicListings } = useStore();
@@ -28,22 +28,41 @@ export const Under500Section: React.FC = () => {
               Quality pre-owned fashion with verified daylight media for everyday thrifting.
             </p>
           </div>
-          <Link
-            href="/browse?priceMax=500"
-            className="inline-flex items-center gap-1 text-sm font-medium text-terracotta hover:underline"
-          >
-            <span>See All Under ₹500</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          {affordableListings.length > 0 && (
+            <Link
+              href="/browse?priceMax=500"
+              className="inline-flex items-center gap-1 text-sm font-medium text-terracotta hover:underline"
+            >
+              <span>See All Under ₹500</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-          {affordableListings.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {affordableListings.length === 0 ? (
+          <div className="text-center py-10 px-6 rounded-2xl bg-white border border-warm space-y-3">
+            <Tag className="w-8 h-8 text-terracotta mx-auto opacity-80" />
+            <h3 className="font-serif-brand text-lg font-bold text-charcoal">
+              Under ₹500 thrift deals will appear here
+            </h3>
+            <p className="text-xs text-charcoal-muted max-w-sm mx-auto">
+              Our sellers list quality ethnic kurtas, tops, and vintage wear starting from just ₹100.
+            </p>
+            <Link
+              href="/browse"
+              className="inline-block text-xs text-forest font-semibold underline hover:text-forest-hover pt-1"
+            >
+              Browse All Categories
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
+            {affordableListings.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 };
-

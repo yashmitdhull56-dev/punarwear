@@ -1,17 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, ShoppingBag, PlusCircle, ShieldCheck, Heart, User, Menu, X } from 'lucide-react';
+import { Search, ShoppingBag, PlusCircle, ShieldCheck, Heart, User, Menu, X, Phone } from 'lucide-react';
 import { RoleSwitcher } from './RoleSwitcher';
 import { useStore } from '@/lib/store';
+import { PhoneAuthModal } from '@/components/auth/PhoneAuthModal';
 
 export const Header: React.FC = () => {
   const router = useRouter();
   const { currentRole, orders } = useStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [userPhone, setUserPhone] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('punarwear_user_phone');
+      if (saved) setUserPhone(saved);
+    }
+  }, []);
 
   const activeOrdersCount = orders.filter(
     (o) => o.status !== 'delivered' && o.status !== 'paid_out' && o.status !== 'refunded'
@@ -61,11 +71,23 @@ export const Header: React.FC = () => {
           </form>
 
           {/* Action Tools & Role Switcher */}
-          <div className="flex items-center gap-2 sm:gap-4">
-            {/* Demo Role Switcher */}
-            <div className="hidden lg:block">
-              <RoleSwitcher />
-            </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Phone Login / OTP */}
+            {userPhone ? (
+              <div className="hidden sm:flex items-center gap-1.5 bg-forest-light text-forest px-3 py-1.5 rounded-full text-xs font-mono font-medium">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>{userPhone}</span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsAuthModalOpen(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest bg-forest-light hover:bg-[#D5E5DE] px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-forest" />
+                <span>Login with OTP</span>
+              </button>
+            )}
 
             {/* Sell CTA (Routes to seller onboarding or listing flow) */}
             <Link
@@ -116,6 +138,11 @@ export const Header: React.FC = () => {
                 <span className="absolute top-1 right-1 w-2 h-2 bg-terracotta rounded-full" />
               )}
             </Link>
+
+            {/* Role Switcher */}
+            <div className="hidden lg:block">
+              <RoleSwitcher />
+            </div>
 
             {/* Mobile menu toggle */}
             <button
@@ -199,6 +226,19 @@ export const Header: React.FC = () => {
             </Link>
           </div>
           <div className="pt-2 text-sm space-y-2 text-charcoal">
+            {!userPhone && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setIsAuthModalOpen(true);
+                }}
+                className="w-full text-left py-1 text-forest font-semibold flex items-center gap-2"
+              >
+                <Phone className="w-4 h-4" />
+                <span>Login with Indian Mobile OTP</span>
+              </button>
+            )}
             <Link href="/account" onClick={() => setMobileMenuOpen(false)} className="block py-1">
               My Orders & Return Requests
             </Link>
@@ -214,7 +254,17 @@ export const Header: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Phone OTP Modal */}
+      <PhoneAuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={() => {
+          if (typeof window !== 'undefined') {
+            setUserPhone(localStorage.getItem('punarwear_user_phone'));
+          }
+        }}
+      />
     </header>
   );
 };
-

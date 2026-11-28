@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import React, { Suspense } from 'react';
+import Script from 'next/script';
 import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/layout/Header';
@@ -56,6 +57,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <MobileNav />
         </Suspense>
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       </body>
     </html>
   );
