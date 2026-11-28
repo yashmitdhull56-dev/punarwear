@@ -3,10 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, ShoppingBag, Plus, ShieldCheck, Heart, User, Menu, X, Phone, ArrowUpRight } from 'lucide-react';
+import { Search, Plus, Heart, User, Menu, X, Mail, ArrowUpRight, LogOut } from 'lucide-react';
 import { RoleSwitcher } from './RoleSwitcher';
 import { useStore } from '@/lib/store';
-import { PhoneAuthModal } from '@/components/auth/PhoneAuthModal';
+import { AuthModal } from '@/components/auth/AuthModal';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
 export const Header: React.FC = () => {
   const router = useRouter();
@@ -14,14 +15,47 @@ export const Header: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [userPhone, setUserPhone] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('punarwear_user_phone');
-      if (saved) setUserPhone(saved);
+      const saved = localStorage.getItem('punarwear_user_email');
+      if (saved) setUserEmail(saved);
+    }
+
+    if (isSupabaseConfigured()) {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user?.email) {
+          setUserEmail(data.session.user.email);
+          localStorage.setItem('punarwear_user_email', data.session.user.email);
+        }
+      });
+
+      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user?.email) {
+          setUserEmail(session.user.email);
+          localStorage.setItem('punarwear_user_email', session.user.email);
+        } else {
+          setUserEmail(null);
+          localStorage.removeItem('punarwear_user_email');
+        }
+      });
+
+      return () => {
+        listener.subscription.unsubscribe();
+      };
     }
   }, []);
+
+  const handleSignOut = async () => {
+    if (isSupabaseConfigured()) {
+      await supabase.auth.signOut();
+    }
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('punarwear_user_email');
+    }
+    setUserEmail(null);
+  };
 
   const activeOrdersCount = orders.filter(
     (o) => o.status !== 'delivered' && o.status !== 'paid_out' && o.status !== 'refunded'
@@ -107,11 +141,19 @@ export const Header: React.FC = () => {
               </Link>
             )}
 
-            {/* Authentication: Phone Login / Verified Badge */}
-            {userPhone ? (
-              <div className="hidden sm:flex items-center gap-1.5 border border-[#E0DCD3] bg-white text-[#222222] px-3 h-9 rounded-sm text-xs font-mono">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                <span>{userPhone}</span>
+            {/* Authentication: Email Login / Verified Badge */}
+            {userEmail ? (
+              <div className="hidden sm:flex items-center gap-2 border border-[#E0DCD3] bg-white text-[#222222] pl-3 pr-2 h-9 rounded-sm text-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 flex-shrink-0" />
+                <span className="max-w-[140px] truncate font-medium">{userEmail}</span>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  title="Sign Out"
+                  className="p-1 text-[#888888] hover:text-[#C8553D] transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
               </div>
             ) : (
               <button
@@ -119,7 +161,7 @@ export const Header: React.FC = () => {
                 onClick={() => setIsAuthModalOpen(true)}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F4D3A] border border-[#1F4D3A]/30 hover:border-[#1F4D3A] bg-white px-3 h-9 rounded-sm tracking-wider uppercase transition-colors"
               >
-                <Phone className="w-3 h-3 text-[#1F4D3A]" />
+                <Mail className="w-3 h-3 text-[#1F4D3A]" />
                 <span>Sign In</span>
               </button>
             )}
@@ -227,7 +269,21 @@ export const Header: React.FC = () => {
             </Link>
           </div>
           <div className="pt-2 text-xs uppercase tracking-wider space-y-3 font-medium text-[#444444]">
-            {!userPhone && (
+            {userEmail ? (
+              <div className="flex items-center justify-between py-1 border-b border-[#E6E1D8] pb-2.5">
+                <span className="text-[#1F4D3A] font-semibold lowercase truncate">{userEmail}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSignOut();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="text-[#C8553D] font-semibold text-[11px] uppercase tracking-wider"
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
                 onClick={() => {
@@ -236,8 +292,8 @@ export const Header: React.FC = () => {
                 }}
                 className="w-full text-left py-1 text-[#1F4D3A] font-bold flex items-center gap-2"
               >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Sign In via Mobile OTP</span>
+                <Mail className="w-3.5 h-3.5" />
+                <span>Sign In / Create Account</span>
               </button>
             )}
             <Link href="/account" onClick={() => setMobileMenuOpen(false)} className="block py-1">
@@ -256,15 +312,11 @@ export const Header: React.FC = () => {
         </div>
       )}
 
-      {/* Phone OTP Modal */}
-      <PhoneAuthModal
+      {/* Email & Password Auth Modal */}
+      <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={() => {
-          if (typeof window !== 'undefined') {
-            setUserPhone(localStorage.getItem('punarwear_user_phone'));
-          }
-        }}
+        onSuccess={(email) => setUserEmail(email)}
       />
     </header>
   );
