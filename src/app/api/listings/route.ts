@@ -208,7 +208,6 @@ export async function POST(request: Request) {
         .insert({
           id: sellerProfileId,
           user_id: profileId,
-          phone: '0000000000',
           pickup_full_name: parsed.userEmail?.split('@')[0] || 'Seller',
           pickup_phone: '0000000000',
           pickup_address_line1: 'Pending Pickup Address',

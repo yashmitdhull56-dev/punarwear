@@ -112,11 +112,11 @@ export async function initializeStore() {
           minListingPrice: Number(dbSettings.min_listing_price ?? 100),
           flatShippingFee: Number(dbSettings.flat_shipping_fee ?? 70),
           returnWindowDays: Number(dbSettings.return_window_days ?? 5),
-          tier1Max: Number(dbSettings.tier1_max ?? 100),
-          tier1Fee: Number(dbSettings.tier1_fee ?? 5),
-          tier2Max: Number(dbSettings.tier2_max ?? 500),
-          tier2Fee: Number(dbSettings.tier2_fee ?? 20),
-          tier3Fee: Number(dbSettings.tier3_fee ?? 50),
+          tier1Max: Number(dbSettings.tier_1_max ?? dbSettings.tier1_max ?? 100),
+          tier1Fee: Number(dbSettings.tier_1_fee ?? dbSettings.tier1_fee ?? 5),
+          tier2Max: Number(dbSettings.tier_2_max ?? dbSettings.tier2_max ?? 500),
+          tier2Fee: Number(dbSettings.tier_2_fee ?? dbSettings.tier2_fee ?? 20),
+          tier3Fee: Number(dbSettings.tier_3_fee ?? dbSettings.tier3_fee ?? 50),
         };
       }
     } catch (e) {
@@ -259,9 +259,10 @@ export function useStore() {
       settings: state.settings,
     });
 
+    const orderId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `ord_${Date.now()}`;
     const newOrder: Order = {
       ...orderData,
-      id: `ord_${Date.now()}`,
+      id: orderId,
       sellerPayoutAmount: payoutCalc.netPayout,
       payoutStatus: 'pending',
       createdAt: new Date().toISOString(),
@@ -277,25 +278,34 @@ export function useStore() {
     notify();
 
     if (isSupabaseConfigured()) {
-      try {
-        supabase.from('orders').insert({
-          id: newOrder.id,
-          buyer_id: orderData.buyerId,
-          listing_id: orderData.listingId,
-          item_price: orderData.itemPrice,
-          shipping_fee: orderData.shippingFee,
-          shipping_paid_by: orderData.shippingPaidBy,
-          commission_amount: orderData.commissionAmount,
-          total_amount_paid: orderData.totalAmountPaid,
-          status: 'paid',
-          shipping_address: orderData.shippingAddress,
-          tracking_number: orderData.trackingNumber,
-          courier_name: orderData.courierName,
-          seller_payout_amount: payoutCalc.netPayout,
-          payout_status: 'pending',
-        });
-      } catch (err) {
-        console.error('Failed to sync order to Supabase:', err);
+      const isUuid = (v?: string) => Boolean(v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v));
+      if (isUuid(orderData.buyerId) && isUuid(orderData.listingId)) {
+        try {
+          supabase.from('orders').insert({
+            id: newOrder.id,
+            buyer_id: orderData.buyerId,
+            listing_id: orderData.listingId,
+            item_price: orderData.itemPrice,
+            shipping_fee: orderData.shippingFee,
+            shipping_paid_by: orderData.shippingPaidBy,
+            commission_amount: orderData.commissionAmount,
+            total_amount_paid: orderData.totalAmountPaid,
+            status: 'paid',
+            shipping_full_name: orderData.shippingAddress.fullName,
+            shipping_phone: orderData.shippingAddress.phone,
+            shipping_address_line1: orderData.shippingAddress.addressLine1,
+            shipping_address_line2: orderData.shippingAddress.addressLine2 || null,
+            shipping_city: orderData.shippingAddress.city,
+            shipping_state: orderData.shippingAddress.state,
+            shipping_pincode: orderData.shippingAddress.pincode,
+            tracking_number: orderData.trackingNumber || null,
+            courier_name: orderData.courierName || null,
+            seller_payout_amount: payoutCalc.netPayout,
+            payout_status: 'pending',
+          });
+        } catch (err) {
+          console.error('Failed to sync order to Supabase:', err);
+        }
       }
     }
 
