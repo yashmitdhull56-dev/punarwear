@@ -168,4 +168,5 @@ To connect your Supabase project:
 5. **Warning Threshold:** 3 warnings trigger an automated suspension flag on the seller profile (`is_suspended = true`). Suspended sellers are blocked by RLS and client validations from publishing new listings until reviewed by an admin.
 6. **Local / Demo State:** The application includes a self-contained reactive store with sample state (`src/lib/store.ts` & `src/lib/mock-data.ts`) which persists to `localStorage`. This allows immediate, full end-to-end testing of buyer purchases, seller listing creations, and admin approvals right out of the box even before external API keys are configured.
 #   p u n a r w e a r  
+ #   p u n a r w e a r  
  
