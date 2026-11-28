@@ -1,66 +1,112 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import crypto from 'crypto';
 import { validateNoContactInfo } from '@/lib/sanitize';
-import { SAMPLE_LISTINGS } from '@/lib/mock-data';
+import { supabaseAdmin } from '@/lib/supabase/server';
+import { isAdminEmail } from '@/lib/auth-helpers';
 
 const ListingSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   category: z.enum(['Women', 'Men', 'Ethnic', 'Kids', 'Vintage']),
-  subcategory: z.string().min(2),
+  subcategory: z.string().min(1),
   brand: z.string().optional(),
   size: z.enum(['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size']),
   genderFit: z.enum(['Women', 'Men', 'Unisex', 'Girls', 'Boys']),
-  colour: z.string().min(2),
-  material: z.string().min(2),
+  colour: z.string().min(1),
+  material: z.string().min(1),
   condition: z.enum(['New with tags', 'Like new', 'Good', 'Fair']),
   ageOfItem: z.enum(['Under 6 months', '6-12 months', '1-2 years', '2+ years']),
   price: z.number().min(50, 'Price must be at least ₹50'),
   originalPrice: z.number().optional(),
   shippingPaidBy: z.enum(['seller', 'buyer']),
+  userId: z.string().optional(),
+  userEmail: z.string().email().optional(),
   media: z.object({
-    frontPhoto: z.string().url('Front photo URL required'),
-    backPhoto: z.string().url('Back photo URL required'),
-    brandTagPhoto: z.string().url('Brand & size tag photo required'),
-    flawOrProofPhoto: z.string().url('Flaw or condition proof photo required'),
-    naturalLightVideo: z.string().url('Natural light video URL required'),
+    frontPhoto: z.string().min(1, 'Front photo required'),
+    backPhoto: z.string().min(1, 'Back photo required'),
+    brandTagPhoto: z.string().min(1, 'Brand & size tag photo required'),
+    flawOrProofPhoto: z.string().min(1, 'Flaw or condition proof photo required'),
+    naturalLightVideo: z.string().min(1, 'Natural light video required'),
   }),
 });
 
+function mapRowToListing(row: any, includePrivate = false) {
+  const base = {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    category: row.category,
+    subcategory: row.subcategory,
+    brand: row.brand || undefined,
+    size: row.size,
+    genderFit: row.gender_fit,
+    colour: row.colour,
+    material: row.material,
+    condition: row.condition,
+    ageOfItem: row.age_of_item,
+    price: Number(row.price),
+    originalPrice: row.original_price ? Number(row.original_price) : undefined,
+    status: row.status,
+    media: typeof row.media === 'string' ? JSON.parse(row.media) : row.media,
+    shippingPaidBy: row.shipping_paid_by,
+    viewsCount: row.views_count || 0,
+    likesCount: row.likes_count || 0,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+
+  if (includePrivate) {
+    return {
+      ...base,
+      sellerId: row.seller_id,
+      rejectionReason: row.rejection_reason || undefined,
+      removalReason: row.removal_reason || undefined,
+    };
+  }
+  return base;
+}
+
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const category = searchParams.get('category');
-  const priceMax = searchParams.get('priceMax');
+  try {
+    const { searchParams } = new URL(request.url);
+    const adminMode = searchParams.get('admin') === 'true';
+    const userEmail = request.headers.get('x-user-email');
 
-  // Strip sellerId and internal fields to guarantee buyer anonymity (Rule 2)
-  let results = SAMPLE_LISTINGS.filter((l) => l.status === 'live').map(
-    ({ sellerId, rejectionReason, removalReason, ...publicSafe }) => publicSafe
-  );
+    const isAuthorizedAdmin = adminMode && isAdminEmail(userEmail);
 
-  if (category) {
-    results = results.filter((r) => r.category === category);
+    let query = supabaseAdmin
+      .from('listings')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!isAuthorizedAdmin) {
+      query = query.eq('status', 'live');
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    }
+
+    const listings = (data || []).map((row) => mapRowToListing(row, isAuthorizedAdmin));
+
+    return NextResponse.json({
+      success: true,
+      count: listings.length,
+      listings,
+    });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message || 'Internal error' }, { status: 500 });
   }
-
-  if (priceMax) {
-    const max = Number(priceMax);
-    results = results.filter((r) => r.price <= max);
-  }
-
-  return NextResponse.json({
-    success: true,
-    count: results.length,
-    listings: results,
-  });
 }
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-
-    // 1. Zod input validation
     const parsed = ListingSchema.parse(body);
 
-    // 2. Strict Server-Side Contact Info Blocker (Rule 2)
     const titleCheck = validateNoContactInfo(parsed.title);
     const descCheck = validateNoContactInfo(parsed.description);
 
@@ -68,32 +114,153 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Contact information (phone, email, social handles, or links) is strictly prohibited on Punarwear.',
-          details: [...titleCheck.errors, ...descCheck.errors],
+          error: 'Contact information (phone, email, social handles, or links) is prohibited.',
         },
         { status: 400 }
       );
     }
 
-    // New listings always move to pending status for admin quality verification
-    const newListing = {
-      id: `pnr_${Date.now()}`,
-      ...parsed,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
+    // Ensure valid UUID for profile & seller_profile
+    const isUuid = (v?: string) => Boolean(v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v));
+    let profileId = isUuid(parsed.userId) ? parsed.userId! : '';
+
+    if (!profileId && parsed.userEmail) {
+      // Check if profile exists by email or create a deterministic/random one
+      const { data: existingProfile } = await supabaseAdmin
+        .from('profiles')
+        .select('id')
+        .eq('email', parsed.userEmail)
+        .maybeSingle();
+
+      if (existingProfile?.id) {
+        profileId = existingProfile.id;
+      }
+    }
+
+    if (!profileId) {
+      profileId = crypto.randomUUID();
+    }
+
+    // Upsert profile so foreign key on seller_profiles succeeds
+    await supabaseAdmin.from('profiles').upsert(
+      {
+        id: profileId,
+        email: parsed.userEmail || `seller_${profileId.slice(0, 8)}@punarwear.in`,
+        role: 'seller',
+      },
+      { onConflict: 'id' }
+    );
+
+    // Find or create seller_profile
+    let { data: sellerProfile } = await supabaseAdmin
+      .from('seller_profiles')
+      .select('id')
+      .eq('user_id', profileId)
+      .maybeSingle();
+
+    if (!sellerProfile) {
+      const sellerProfileId = crypto.randomUUID();
+      const { data: createdSeller, error: sellerErr } = await supabaseAdmin
+        .from('seller_profiles')
+        .insert({
+          id: sellerProfileId,
+          user_id: profileId,
+          phone: '0000000000',
+          pickup_full_name: parsed.userEmail?.split('@')[0] || 'Seller',
+          pickup_phone: '0000000000',
+          pickup_address_line1: 'Pending Pickup Address',
+          pickup_city: 'India',
+          pickup_state: 'India',
+          pickup_pincode: '110001',
+          payout_type: 'upi',
+          shipping_preference: parsed.shippingPaidBy,
+        })
+        .select('id')
+        .single();
+
+      if (sellerErr) {
+        return NextResponse.json({ success: false, error: sellerErr.message }, { status: 500 });
+      }
+      sellerProfile = createdSeller;
+    }
+
+    const listingId = crypto.randomUUID();
+    const { data: inserted, error: insertErr } = await supabaseAdmin
+      .from('listings')
+      .insert({
+        id: listingId,
+        seller_id: sellerProfile.id,
+        title: parsed.title,
+        description: parsed.description,
+        category: parsed.category,
+        subcategory: parsed.subcategory,
+        brand: parsed.brand || null,
+        size: parsed.size,
+        gender_fit: parsed.genderFit,
+        colour: parsed.colour,
+        material: parsed.material,
+        condition: parsed.condition,
+        age_of_item: parsed.ageOfItem,
+        price: parsed.price,
+        original_price: parsed.originalPrice || null,
+        status: 'pending',
+        media: parsed.media,
+        shipping_paid_by: parsed.shippingPaidBy,
+      })
+      .select('*')
+      .single();
+
+    if (insertErr) {
+      return NextResponse.json({ success: false, error: insertErr.message }, { status: 500 });
+    }
 
     return NextResponse.json({
       success: true,
-      message: 'Garment submitted for administrative raw media verification.',
-      listing: newListing,
+      listing: mapRowToListing(inserted, true),
     });
   } catch (err: any) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ success: false, errors: err.issues }, { status: 400 });
     }
-    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ success: false, error: err.message || 'Internal server error' }, { status: 500 });
   }
 }
 
+export async function PATCH(request: Request) {
+  try {
+    const userEmail = request.headers.get('x-user-email');
+    if (!isAdminEmail(userEmail)) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const { id, status, reason } = body;
+
+    if (!id || !status) {
+      return NextResponse.json({ success: false, error: 'Missing id or status' }, { status: 400 });
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('listings')
+      .update({
+        status,
+        rejection_reason: status === 'rejected' ? reason : null,
+        removal_reason: status === 'removed' ? reason : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (error) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({
+      success: true,
+      listing: mapRowToListing(data, true),
+    });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message || 'Internal error' }, { status: 500 });
+  }
+}

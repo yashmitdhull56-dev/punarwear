@@ -14,6 +14,7 @@ import {
 import { INITIAL_SETTINGS } from './mock-data';
 import { calculateSellerPayout } from './commission';
 import { supabase, isSupabaseConfigured } from './supabase/client';
+import { isAdminEmail } from './auth-helpers';
 
 const STORAGE_KEY = 'punarwear_state_v2';
 
@@ -74,43 +75,25 @@ export async function initializeStore() {
     globalState = { ...initialState, isLoaded: true };
   }
 
-  // 2. If Supabase is configured with real credentials, fetch live data from Supabase
+  // 2. Fetch live listings from API (using admin mode if logged in as admin)
   if (isSupabaseConfigured()) {
     try {
-      const { data: dbListings, error: listingsErr } = await supabase
-        .from('listings')
-        .select('*')
-        .order('created_at', { ascending: false });
+      let userEmail = localStorage.getItem('punarwear_user_email') || '';
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session?.user?.email) {
+        userEmail = sessionData.session.user.email;
+        globalState.currentUserId = sessionData.session.user.id;
+      }
 
-      if (!listingsErr && dbListings) {
-        // Map snake_case database rows to TypeScript Listing objects
-        const formattedListings: Listing[] = dbListings.map((row: any) => ({
-          id: row.id,
-          sellerId: row.seller_id,
-          title: row.title,
-          description: row.description,
-          category: row.category,
-          subcategory: row.subcategory,
-          brand: row.brand,
-          size: row.size,
-          genderFit: row.gender_fit,
-          colour: row.colour,
-          material: row.material,
-          condition: row.condition,
-          ageOfItem: row.age_of_item,
-          price: Number(row.price),
-          originalPrice: row.original_price ? Number(row.original_price) : undefined,
-          status: row.status,
-          rejectionReason: row.rejection_reason,
-          removalReason: row.removal_reason,
-          media: typeof row.media === 'string' ? JSON.parse(row.media) : row.media,
-          shippingPaidBy: row.shipping_paid_by,
-          viewsCount: row.views_count,
-          likesCount: row.likes_count,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-        }));
-        globalState.listings = formattedListings;
+      const isAdmin = isAdminEmail(userEmail);
+      const res = await fetch(isAdmin ? '/api/listings?admin=true' : '/api/listings', {
+        headers: isAdmin ? { 'x-user-email': userEmail } : undefined,
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && Array.isArray(json.listings)) {
+          globalState.listings = json.listings;
+        }
       }
 
       // Fetch platform settings from Supabase if present
@@ -176,11 +159,38 @@ export function useStore() {
   const addListing = async (
     listing: Omit<Listing, 'id' | 'createdAt' | 'updatedAt' | 'viewsCount' | 'likesCount'>
   ): Promise<Listing> => {
-    const newId = `pnr_${Date.now()}`;
-    const newListing: Listing = {
+    let savedListing: Listing | null = null;
+
+    if (isSupabaseConfigured()) {
+      try {
+        const userEmail = typeof window !== 'undefined' ? localStorage.getItem('punarwear_user_email') || undefined : undefined;
+        const { data: sessionData } = await supabase.auth.getSession();
+        const userId = sessionData?.session?.user?.id || globalState.currentUserId;
+
+        const res = await fetch('/api/listings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...listing,
+            userId,
+            userEmail: sessionData?.session?.user?.email || userEmail,
+          }),
+        });
+        const json = await res.json();
+        if (res.ok && json.success && json.listing) {
+          savedListing = json.listing;
+        } else {
+          console.error('API listing insert failed:', json.error || json.errors);
+        }
+      } catch (err) {
+        console.error('Failed to sync listing to Supabase:', err);
+      }
+    }
+
+    const newListing: Listing = savedListing || {
       ...listing,
-      id: newId,
-      status: 'pending', // strict rule: all new listings start pending review
+      id: `pnr_${Date.now()}`,
+      status: 'pending',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       viewsCount: 0,
@@ -189,34 +199,6 @@ export function useStore() {
 
     globalState.listings = [newListing, ...globalState.listings];
     notify();
-
-    // Persist to Supabase if configured
-    if (isSupabaseConfigured()) {
-      try {
-        await supabase.from('listings').insert({
-          id: newId,
-          seller_id: listing.sellerId,
-          title: listing.title,
-          description: listing.description,
-          category: listing.category,
-          subcategory: listing.subcategory,
-          brand: listing.brand,
-          size: listing.size,
-          gender_fit: listing.genderFit,
-          colour: listing.colour,
-          material: listing.material,
-          condition: listing.condition,
-          age_of_item: listing.ageOfItem,
-          price: listing.price,
-          original_price: listing.originalPrice,
-          status: 'pending',
-          media: listing.media,
-          shipping_paid_by: listing.shippingPaidBy,
-        });
-      } catch (err) {
-        console.error('Failed to sync listing to Supabase:', err);
-      }
-    }
 
     return newListing;
   };
@@ -238,15 +220,20 @@ export function useStore() {
 
     if (isSupabaseConfigured()) {
       try {
-        await supabase
-          .from('listings')
-          .update({
-            status,
-            rejection_reason: status === 'rejected' ? reason : undefined,
-            removal_reason: status === 'removed' ? reason : undefined,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', id);
+        let userEmail = typeof window !== 'undefined' ? localStorage.getItem('punarwear_user_email') || '' : '';
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (sessionData?.session?.user?.email) {
+          userEmail = sessionData.session.user.email;
+        }
+
+        await fetch('/api/listings', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-user-email': userEmail,
+          },
+          body: JSON.stringify({ id, status, reason }),
+        });
       } catch (err) {
         console.error('Failed to update listing in Supabase:', err);
       }
