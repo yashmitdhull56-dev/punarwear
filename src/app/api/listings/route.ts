@@ -67,6 +67,27 @@ function mapRowToListing(row: any, includePrivate = false) {
   return base;
 }
 
+async function resolveSellerProfileIdByEmail(email?: string | null): Promise<string | null> {
+  if (!email) return null;
+  const clean = email.trim().toLowerCase();
+
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('id')
+    .eq('email', clean)
+    .maybeSingle();
+
+  if (profile?.id) {
+    const { data: sp } = await supabaseAdmin
+      .from('seller_profiles')
+      .select('id')
+      .eq('user_id', profile.id)
+      .maybeSingle();
+    if (sp?.id) return sp.id;
+  }
+  return null;
+}
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -74,6 +95,7 @@ export async function GET(request: Request) {
     const userEmail = request.headers.get('x-user-email');
 
     const isAuthorizedAdmin = adminMode && isAdminEmail(userEmail);
+    const mySellerId = await resolveSellerProfileIdByEmail(userEmail);
 
     let query = supabaseAdmin
       .from('listings')
@@ -81,7 +103,11 @@ export async function GET(request: Request) {
       .order('created_at', { ascending: false });
 
     if (!isAuthorizedAdmin) {
-      query = query.eq('status', 'live');
+      if (mySellerId) {
+        query = query.or(`status.eq.live,seller_id.eq.${mySellerId}`);
+      } else {
+        query = query.eq('status', 'live');
+      }
     }
 
     const { data, error } = await query;
@@ -90,11 +116,14 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
-    const listings = (data || []).map((row) => mapRowToListing(row, isAuthorizedAdmin));
+    const listings = (data || []).map((row) =>
+      mapRowToListing(row, isAuthorizedAdmin || (Boolean(mySellerId) && row.seller_id === mySellerId))
+    );
 
     return NextResponse.json({
       success: true,
       count: listings.length,
+      mySellerId,
       listings,
     });
   } catch (err: any) {
@@ -120,36 +149,50 @@ export async function POST(request: Request) {
       );
     }
 
-    // Ensure valid UUID for profile & seller_profile
+    // Resolve real Supabase auth.users UUID
     const isUuid = (v?: string) => Boolean(v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v));
     let profileId = isUuid(parsed.userId) ? parsed.userId! : '';
 
     if (!profileId && parsed.userEmail) {
-      // Check if profile exists by email or create a deterministic/random one
+      const cleanEmail = parsed.userEmail.trim().toLowerCase();
       const { data: existingProfile } = await supabaseAdmin
         .from('profiles')
         .select('id')
-        .eq('email', parsed.userEmail)
+        .eq('email', cleanEmail)
         .maybeSingle();
 
       if (existingProfile?.id) {
         profileId = existingProfile.id;
+      } else {
+        // Look up in auth.users via admin API
+        const { data: usersList } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+        const matched = usersList?.users?.find((u) => u.email?.toLowerCase() === cleanEmail);
+        if (matched?.id) {
+          profileId = matched.id;
+        }
       }
     }
 
     if (!profileId) {
-      profileId = crypto.randomUUID();
+      return NextResponse.json(
+        { success: false, error: 'Please sign out and sign back in to submit listings.' },
+        { status: 401 }
+      );
     }
 
-    // Upsert profile so foreign key on seller_profiles succeeds
-    await supabaseAdmin.from('profiles').upsert(
+    // Ensure profile exists
+    const { error: profileErr } = await supabaseAdmin.from('profiles').upsert(
       {
         id: profileId,
-        email: parsed.userEmail || `seller_${profileId.slice(0, 8)}@punarwear.in`,
-        role: 'seller',
+        email: parsed.userEmail?.trim().toLowerCase() || `seller_${profileId.slice(0, 8)}@punarwear.in`,
+        role: isAdminEmail(parsed.userEmail) ? 'admin' : 'seller',
       },
       { onConflict: 'id' }
     );
+
+    if (profileErr) {
+      return NextResponse.json({ success: false, error: `Profile error: ${profileErr.message}` }, { status: 500 });
+    }
 
     // Find or create seller_profile
     let { data: sellerProfile } = await supabaseAdmin
@@ -179,7 +222,7 @@ export async function POST(request: Request) {
         .single();
 
       if (sellerErr) {
-        return NextResponse.json({ success: false, error: sellerErr.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: `Seller profile error: ${sellerErr.message}` }, { status: 500 });
       }
       sellerProfile = createdSeller;
     }
@@ -211,11 +254,12 @@ export async function POST(request: Request) {
       .single();
 
     if (insertErr) {
-      return NextResponse.json({ success: false, error: insertErr.message }, { status: 500 });
+      return NextResponse.json({ success: false, error: `Listing error: ${insertErr.message}` }, { status: 500 });
     }
 
     return NextResponse.json({
       success: true,
+      sellerProfileId: sellerProfile.id,
       listing: mapRowToListing(inserted, true),
     });
   } catch (err: any) {

@@ -10,12 +10,14 @@ import { Button } from '@/components/ui/Button';
 import { PlusCircle, Tag, ArrowLeft, Filter, AlertCircle, Eye } from 'lucide-react';
 
 export default function SellerListingsPage() {
-  const { listings, sellers } = useStore();
+  const { listings, sellers, mySellerId } = useStore();
   const currentSeller = sellers[0];
 
   const [filterStatus, setFilterStatus] = useState<ListingStatus | 'all'>('all');
 
-  const sellerListings = listings.filter((l) => l.sellerId === currentSeller?.id || l.sellerId === 'seller_001');
+  const sellerListings = listings.filter(
+    (l) => (mySellerId && l.sellerId === mySellerId) || l.sellerId === currentSeller?.id || l.sellerId === 'seller_001'
+  );
 
   const filtered = sellerListings.filter((l) => {
     if (filterStatus === 'all') return true;

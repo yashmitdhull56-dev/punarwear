@@ -107,9 +107,9 @@ export default function NewListingPage() {
 
       alert('Listing submitted! It is now pending admin review to verify raw daylight media.');
       router.push('/seller/listings');
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to submit listing:', err);
-      alert('Error submitting listing. Please try again.');
+      alert(err?.message || 'Error submitting listing. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

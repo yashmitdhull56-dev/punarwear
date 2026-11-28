@@ -26,6 +26,7 @@ interface StoreState {
   settings: PlatformSettings;
   currentRole: UserRole;
   currentUserId: string;
+  mySellerId: string | null;
   isLoaded: boolean;
 }
 
@@ -38,6 +39,7 @@ const initialState: StoreState = {
   settings: INITIAL_SETTINGS,
   currentRole: 'buyer',
   currentUserId: 'usr_guest',
+  mySellerId: null,
   isLoaded: false,
 };
 
@@ -87,12 +89,15 @@ export async function initializeStore() {
 
       const isAdmin = isAdminEmail(userEmail);
       const res = await fetch(isAdmin ? '/api/listings?admin=true' : '/api/listings', {
-        headers: isAdmin ? { 'x-user-email': userEmail } : undefined,
+        headers: userEmail ? { 'x-user-email': userEmail } : undefined,
       });
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.listings)) {
           globalState.listings = json.listings;
+          if (json.mySellerId) {
+            globalState.mySellerId = json.mySellerId;
+          }
         }
       }
 
@@ -179,11 +184,15 @@ export function useStore() {
         const json = await res.json();
         if (res.ok && json.success && json.listing) {
           savedListing = json.listing;
+          if (json.sellerProfileId) {
+            globalState.mySellerId = json.sellerProfileId;
+          }
         } else {
-          console.error('API listing insert failed:', json.error || json.errors);
+          throw new Error(json.error || 'Failed to save listing to database.');
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Failed to sync listing to Supabase:', err);
+        throw err;
       }
     }
 

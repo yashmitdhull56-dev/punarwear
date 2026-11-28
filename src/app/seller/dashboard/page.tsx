@@ -20,10 +20,12 @@ import {
 } from 'lucide-react';
 
 export default function SellerDashboardPage() {
-  const { sellers, listings, orders, currentUserId } = useStore();
+  const { sellers, listings, orders, currentUserId, mySellerId } = useStore();
   const currentSeller = sellers[0];
 
-  const sellerListings = listings.filter((l) => l.sellerId === currentSeller?.id || l.sellerId === `seller_${currentUserId}`);
+  const sellerListings = listings.filter(
+    (l) => (mySellerId && l.sellerId === mySellerId) || l.sellerId === currentSeller?.id || l.sellerId === `seller_${currentUserId}`
+  );
   const liveCount = sellerListings.filter((l) => l.status === 'live').length;
   const pendingCount = sellerListings.filter((l) => l.status === 'pending').length;
   const soldCount = sellerListings.filter((l) => l.status === 'sold').length;
