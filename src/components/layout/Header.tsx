@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, ShoppingBag, PlusCircle, ShieldCheck, Heart, User, Menu, X, Phone } from 'lucide-react';
+import { Search, ShoppingBag, Plus, ShieldCheck, Heart, User, Menu, X, Phone, ArrowUpRight } from 'lucide-react';
 import { RoleSwitcher } from './RoleSwitcher';
 import { useStore } from '@/lib/store';
 import { PhoneAuthModal } from '@/components/auth/PhoneAuthModal';
@@ -37,23 +37,23 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-warm transition-all">
+    <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E6E1D8]">
       {/* Top micro banner */}
-      <div className="bg-forest text-[#FAF7F2] text-xs py-1.5 px-4 text-center tracking-wide flex items-center justify-center gap-2 font-medium">
-        <ShieldCheck className="w-3.5 h-3.5 text-[#C8553D]" />
-        <span>100% Anonymous & Secure Indian Resale Marketplace • 5-Day Buyer Protection Guarantee</span>
+      <div className="bg-[#1F4D3A] text-[#FAF7F2] text-[11px] py-1.5 px-4 text-center tracking-widest uppercase font-medium flex items-center justify-center gap-2">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#C8553D]" />
+        <span>India&apos;s Verified Resale Platform • Daylight Video Verification • 5-Day Buyer Escrow</span>
       </div>
 
       {/* Main navigation row */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-6">
           
-          {/* Brand Logo & Tagline */}
-          <Link href="/" className="flex flex-col group flex-shrink-0">
-            <span className="font-serif-brand text-2xl sm:text-3xl font-bold tracking-tight text-forest group-hover:text-forest-hover transition-colors">
+          {/* Brand Identity */}
+          <Link href="/" className="flex flex-col flex-shrink-0 group">
+            <span className="font-serif-brand text-2xl sm:text-3xl font-bold tracking-tight text-[#1F4D3A] group-hover:text-[#163B2C] transition-colors">
               Punarwear
             </span>
-            <span className="text-[10px] sm:text-xs text-charcoal-muted tracking-widest uppercase font-sans">
+            <span className="text-[9px] sm:text-[10px] text-[#777777] tracking-[0.25em] uppercase font-sans -mt-0.5">
               Wear it again.
             </span>
           </Link>
@@ -62,100 +62,101 @@ export const Header: React.FC = () => {
           <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md relative">
             <input
               type="text"
-              placeholder="Search kurtas, jackets, sarees, brands..."
+              placeholder="Search designer, kurtas, jackets, fabrics..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white border border-warm rounded-full py-2 pl-10 pr-4 text-sm text-charcoal placeholder-charcoal-muted focus:outline-none focus:border-forest focus:ring-1 focus:ring-forest transition-all"
+              className="w-full bg-white border border-[#E0DCD3] rounded-sm py-2 pl-9 pr-4 text-xs sm:text-sm text-[#222222] placeholder-[#888888] focus:outline-none focus:border-[#1F4D3A] focus:ring-1 focus:ring-[#1F4D3A] transition-all"
             />
-            <Search className="w-4 h-4 text-charcoal-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
           </form>
 
-          {/* Action Tools & Role Switcher */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Phone Login / OTP */}
+          {/* Utilities & Role Switching */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Mode Switcher */}
+            <div className="hidden lg:block">
+              <RoleSwitcher />
+            </div>
+
+            {/* Sell Action */}
+            <Link
+              href="/seller/listings/new"
+              className="hidden sm:inline-flex items-center gap-1.5 bg-[#1F4D3A] hover:bg-[#163B2C] text-white text-xs font-semibold px-4 h-9 rounded-sm tracking-wider uppercase transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#C8553D]" />
+              <span>Sell Piece</span>
+            </Link>
+
+            {/* Seller Studio Direct Link if in Seller Mode */}
+            {currentRole === 'seller' && (
+              <Link
+                href="/seller/dashboard"
+                className="hidden sm:inline-flex items-center gap-1 border border-[#1F4D3A]/20 bg-[#EBF3EF] text-[#1F4D3A] text-xs font-semibold px-3 h-9 rounded-sm tracking-wider uppercase"
+              >
+                <span>Studio</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
+
+            {/* Admin Ops Direct Link if in Admin Mode */}
+            {currentRole === 'admin' && (
+              <Link
+                href="/admin"
+                className="hidden sm:inline-flex items-center gap-1 bg-[#C8553D] text-white text-xs font-semibold px-3 h-9 rounded-sm tracking-wider uppercase"
+              >
+                <span>Admin</span>
+              </Link>
+            )}
+
+            {/* Authentication: Phone Login / Verified Badge */}
             {userPhone ? (
-              <div className="hidden sm:flex items-center gap-1.5 bg-forest-light text-forest px-3 py-1.5 rounded-full text-xs font-mono font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="hidden sm:flex items-center gap-1.5 border border-[#E0DCD3] bg-white text-[#222222] px-3 h-9 rounded-sm text-xs font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                 <span>{userPhone}</span>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => setIsAuthModalOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest bg-forest-light hover:bg-[#D5E5DE] px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F4D3A] border border-[#1F4D3A]/30 hover:border-[#1F4D3A] bg-white px-3 h-9 rounded-sm tracking-wider uppercase transition-colors"
               >
-                <Phone className="w-3.5 h-3.5 text-forest" />
-                <span>Login with OTP</span>
+                <Phone className="w-3 h-3 text-[#1F4D3A]" />
+                <span>Sign In</span>
               </button>
-            )}
-
-            {/* Sell CTA (Routes to seller onboarding or listing flow) */}
-            <Link
-              href="/seller/listings/new"
-              className="hidden sm:inline-flex items-center gap-1.5 bg-forest hover:bg-forest-hover text-white text-xs sm:text-sm font-medium py-2 px-3.5 sm:px-4 rounded-full transition-all shadow-sm"
-            >
-              <PlusCircle className="w-4 h-4 text-terracotta" />
-              <span>Sell Item</span>
-            </Link>
-
-            {/* Admin Quick Link if in Admin Mode */}
-            {currentRole === 'admin' && (
-              <Link
-                href="/admin"
-                className="hidden sm:inline-flex items-center gap-1.5 bg-terracotta text-white text-xs sm:text-sm font-medium py-2 px-3 rounded-full"
-              >
-                <span>Admin Console</span>
-              </Link>
-            )}
-
-            {/* Seller Dashboard Quick Link if in Seller Mode */}
-            {currentRole === 'seller' && (
-              <Link
-                href="/seller/dashboard"
-                className="hidden sm:inline-flex items-center gap-1.5 bg-[#EBF3EF] text-forest border border-forest/30 text-xs sm:text-sm font-medium py-2 px-3.5 rounded-full"
-              >
-                <span>Seller Studio</span>
-              </Link>
             )}
 
             {/* Wishlist */}
             <Link
               href="/wishlist"
-              className="p-2 text-charcoal-muted hover:text-charcoal hover:bg-white rounded-full transition-colors relative"
+              className="p-2 text-[#555555] hover:text-[#222222] transition-colors"
               title="Saved Wishlist"
             >
-              <Heart className="w-5 h-5" />
+              <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
             </Link>
 
             {/* Account / Orders */}
             <Link
               href="/account"
-              className="p-2 text-charcoal-muted hover:text-charcoal hover:bg-white rounded-full transition-colors relative"
-              title="My Account & Orders"
+              className="p-2 text-[#555555] hover:text-[#222222] transition-colors relative"
+              title="Account & Orders"
             >
-              <User className="w-5 h-5" />
+              <User className="w-4 h-4 sm:w-5 sm:h-5" />
               {activeOrdersCount > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 bg-terracotta rounded-full" />
+                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#C8553D] rounded-full" />
               )}
             </Link>
-
-            {/* Role Switcher */}
-            <div className="hidden lg:block">
-              <RoleSwitcher />
-            </div>
 
             {/* Mobile menu toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-charcoal hover:bg-white rounded-lg"
-              aria-label="Toggle mobile menu"
+              className="md:hidden p-2 text-[#222222]"
+              aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Search Input */}
+        {/* Mobile Search */}
         <div className="md:hidden pb-3">
           <form onSubmit={handleSearch} className="relative">
             <input
@@ -163,69 +164,69 @@ export const Header: React.FC = () => {
               placeholder="Search pre-owned fashion..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white border border-warm rounded-full py-2 pl-9 pr-3 text-sm text-charcoal placeholder-charcoal-muted focus:outline-none focus:border-forest"
+              className="w-full bg-white border border-[#E0DCD3] rounded-sm py-2 pl-9 pr-3 text-xs text-[#222222] placeholder-[#888888] focus:outline-none focus:border-[#1F4D3A]"
             />
-            <Search className="w-4 h-4 text-charcoal-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
           </form>
         </div>
 
         {/* Category Navigation Bar */}
-        <nav className="flex items-center gap-6 overflow-x-auto no-scrollbar py-2 border-t border-warm/60 text-xs sm:text-sm font-medium text-charcoal-muted">
-          <Link href="/browse" className="hover:text-forest transition-colors whitespace-nowrap">
-            All Items
+        <nav className="flex items-center gap-7 overflow-x-auto no-scrollbar py-2.5 border-t border-[#E6E1D8]/70 text-[11px] font-semibold tracking-widest uppercase text-[#555555]">
+          <Link href="/browse" className="hover:text-[#1F4D3A] transition-colors whitespace-nowrap">
+            All Curations
           </Link>
-          <Link href="/browse?category=Ethnic" className="hover:text-forest transition-colors whitespace-nowrap">
+          <Link href="/browse?category=Ethnic" className="hover:text-[#1F4D3A] transition-colors whitespace-nowrap">
             Ethnic & Sarees
           </Link>
-          <Link href="/browse?category=Women" className="hover:text-forest transition-colors whitespace-nowrap">
+          <Link href="/browse?category=Women" className="hover:text-[#1F4D3A] transition-colors whitespace-nowrap">
             Women
           </Link>
-          <Link href="/browse?category=Men" className="hover:text-forest transition-colors whitespace-nowrap">
+          <Link href="/browse?category=Men" className="hover:text-[#1F4D3A] transition-colors whitespace-nowrap">
             Men
           </Link>
-          <Link href="/browse?category=Vintage" className="hover:text-forest transition-colors whitespace-nowrap">
-            Vintage Curations
+          <Link href="/browse?category=Vintage" className="hover:text-[#1F4D3A] transition-colors whitespace-nowrap">
+            Vintage
           </Link>
-          <Link href="/browse?category=Kids" className="hover:text-forest transition-colors whitespace-nowrap">
+          <Link href="/browse?category=Kids" className="hover:text-[#1F4D3A] transition-colors whitespace-nowrap">
             Kids
           </Link>
           <Link
             href="/browse?priceMax=500"
-            className="text-terracotta hover:text-terracotta-hover font-semibold transition-colors whitespace-nowrap flex items-center gap-1"
+            className="text-[#C8553D] hover:text-[#AF442E] font-bold transition-colors whitespace-nowrap"
           >
-            <span>Under ₹500</span>
+            Under ₹500
           </Link>
-          <Link href="/how-it-works" className="hover:text-forest transition-colors whitespace-nowrap ml-auto hidden sm:block">
+          <Link href="/how-it-works" className="hover:text-[#1F4D3A] transition-colors whitespace-nowrap ml-auto hidden sm:block text-[#777777]">
             How It Works
           </Link>
         </nav>
       </div>
 
-      {/* Mobile drawer menu */}
+      {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-warm p-4 space-y-3">
-          <div className="pb-2 border-b border-warm">
-            <p className="text-xs text-charcoal-muted mb-2 font-medium">Switch View / Persona:</p>
+        <div className="md:hidden bg-white border-b border-[#E6E1D8] p-5 space-y-4">
+          <div className="pb-3 border-b border-[#E6E1D8]">
+            <p className="text-[10px] uppercase tracking-wider text-[#888888] mb-2 font-medium">Switch View Mode:</p>
             <RoleSwitcher />
           </div>
-          <div className="grid grid-cols-2 gap-2 text-sm">
+          <div className="grid grid-cols-2 gap-2 text-xs">
             <Link
               href="/seller/listings/new"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 p-2 bg-forest text-white rounded-lg font-medium justify-center"
+              className="flex items-center justify-center gap-1.5 p-3 bg-[#1F4D3A] text-white font-semibold rounded-sm uppercase tracking-wider"
             >
-              <PlusCircle className="w-4 h-4 text-terracotta" />
-              <span>Sell Pre-owned</span>
+              <Plus className="w-3.5 h-3.5 text-[#C8553D]" />
+              <span>Sell Piece</span>
             </Link>
             <Link
               href="/seller/dashboard"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 p-2 bg-[#FAF7F2] border border-warm text-charcoal rounded-lg font-medium justify-center"
+              className="flex items-center justify-center p-3 bg-[#FAF7F2] border border-[#E0DCD3] text-[#222222] font-semibold rounded-sm uppercase tracking-wider"
             >
               <span>Seller Studio</span>
             </Link>
           </div>
-          <div className="pt-2 text-sm space-y-2 text-charcoal">
+          <div className="pt-2 text-xs uppercase tracking-wider space-y-3 font-medium text-[#444444]">
             {!userPhone && (
               <button
                 type="button"
@@ -233,23 +234,23 @@ export const Header: React.FC = () => {
                   setMobileMenuOpen(false);
                   setIsAuthModalOpen(true);
                 }}
-                className="w-full text-left py-1 text-forest font-semibold flex items-center gap-2"
+                className="w-full text-left py-1 text-[#1F4D3A] font-bold flex items-center gap-2"
               >
-                <Phone className="w-4 h-4" />
-                <span>Login with Indian Mobile OTP</span>
+                <Phone className="w-3.5 h-3.5" />
+                <span>Sign In via Mobile OTP</span>
               </button>
             )}
             <Link href="/account" onClick={() => setMobileMenuOpen(false)} className="block py-1">
-              My Orders & Return Requests
+              My Orders & Returns
             </Link>
-            <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-terracotta font-medium">
+            <Link href="/admin" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#C8553D] font-bold">
               Admin Control Room
             </Link>
-            <Link href="/seller-guidelines" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-charcoal-muted">
-              Seller Raw Media Guidelines
+            <Link href="/seller-guidelines" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#777777]">
+              Daylight Media Rules
             </Link>
-            <Link href="/return-policy" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-charcoal-muted">
-              5-Day Return Policy
+            <Link href="/return-policy" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-[#777777]">
+              5-Day Return Guarantee
             </Link>
           </div>
         </div>

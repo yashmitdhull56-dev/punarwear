@@ -21,25 +21,24 @@ export const ContactInfoSanitizerWarning: React.FC<ContactInfoSanitizerWarningPr
   if (errors.length === 0) return null;
 
   return (
-    <div className="bg-rose-50 border-2 border-rose-300 rounded-xl p-4 text-xs text-rose-900 space-y-2 animate-shake">
-      <div className="flex items-center gap-2 font-bold text-rose-800 text-sm">
-        <ShieldAlert className="w-5 h-5 text-rose-600 flex-shrink-0" />
-        <span>Contact Information Detected (Prohibited)</span>
+    <div className="bg-[#FEF2F2] border border-[#FECACA] p-4 text-xs text-[#991B1B] space-y-2 rounded-sm">
+      <div className="flex items-center gap-2 font-bold text-sm">
+        <ShieldAlert className="w-4 h-4 text-[#991B1B] flex-shrink-0" />
+        <span>Direct Contact Information Detected</span>
       </div>
 
-      <p className="text-rose-700 leading-relaxed">
-        Punarwear strictly safeguards seller and buyer privacy. Listing submissions with contact details are blocked:
+      <p className="text-[#B91C1C] leading-relaxed">
+        Punarwear enforces complete buyer & seller anonymity. Contact exchange is blocked to prevent harassment and fraud:
       </p>
 
-      <ul className="list-disc list-inside space-y-1 font-medium">
+      <ul className="list-disc list-inside space-y-1 font-mono text-[11px]">
         {errors.map((err, idx) => (
           <li key={idx}>{err}</li>
         ))}
       </ul>
-      <p className="text-[11px] text-rose-600 italic">
-        Please remove these details before submitting your listing.
+      <p className="text-[11px] text-[#991B1B] italic pt-1">
+        Please remove phone numbers, handles, or links before submitting.
       </p>
     </div>
   );
 };
-

@@ -1,92 +1,86 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { ArrowRight } from 'lucide-react';
 
 export const CategoryTiles: React.FC = () => {
-  const categories = [
+  const departments = [
     {
-      name: 'Ethnic & Festive',
-      desc: 'Handloom sarees, kurtas, dupattas & anarkalis',
+      name: 'Ethnic & Sarees',
+      sub: 'Chanderi, Banarasi, Festive Kurtas',
       image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&auto=format&fit=crop&q=80',
       href: '/browse?category=Ethnic',
-      itemsCount: '48 items',
     },
     {
-      name: 'Women',
-      desc: 'Linen blazers, wrap dresses, tailored trousers',
+      name: 'Women Western',
+      sub: 'Linen Blazers, Trousers, Dresses',
       image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&auto=format&fit=crop&q=80',
       href: '/browse?category=Women',
-      itemsCount: '65 items',
     },
     {
-      name: 'Men',
-      desc: 'Casual shirts, raw denim, khadi kurtas & jackets',
+      name: 'Men Essentials',
+      sub: 'Khadi Shirts, Raw Denim, Jackets',
       image: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&auto=format&fit=crop&q=80',
       href: '/browse?category=Men',
-      itemsCount: '42 items',
     },
     {
       name: 'Vintage & Archival',
-      desc: 'Kashmiri shawls, 90s denim, rare handlooms',
+      sub: 'Handwoven Shawls, Heritage Silks',
       image: 'https://images.unsplash.com/photo-1607344645866-009c320c5ab8?w=600&auto=format&fit=crop&q=80',
       href: '/browse?category=Vintage',
-      itemsCount: '28 items',
     },
     {
-      name: 'Kids & Junior',
-      desc: 'Organic cotton rompers, ethnic sets & dungarees',
-      image: 'https://images.unsplash.com/photo-1522771930-78848d9293e8?w=600&auto=format&fit=crop&q=80',
-      href: '/browse?category=Kids',
-      itemsCount: '19 items',
+      name: 'Curated Under ₹500',
+      sub: 'Verified Quality Daily Thrift',
+      image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600&auto=format&fit=crop&q=80',
+      href: '/browse?priceMax=500',
     },
   ];
 
   return (
-    <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
+    <section className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-[#E6E1D8] gap-3">
         <div>
-          <span className="text-xs uppercase tracking-wider text-terracotta font-semibold">
-            Curated Categories
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C8553D]">
+            Curated Departments
           </span>
-          <h2 className="font-serif-brand text-2xl sm:text-3xl font-bold text-charcoal mt-1">
-            Browse by Department
+          <h2 className="font-serif-brand text-2xl sm:text-3xl font-bold text-[#222222] mt-1">
+            Shop by Category
           </h2>
         </div>
-        <Link href="/browse" className="text-sm font-medium text-forest hover:underline">
-          View All Departments →
+        <Link
+          href="/browse"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase text-[#1F4D3A] hover:text-[#163B2C] transition-colors"
+        >
+          <span>View All Departments</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
-        {categories.map((cat, idx) => (
+        {departments.map((dept) => (
           <Link
-            key={cat.name}
-            href={cat.href}
-            className={`group relative rounded-2xl overflow-hidden aspect-[4/5] bg-neutral-200 border border-warm shadow-xs hover:shadow-md transition-all ${
-              idx === 0 ? 'col-span-2 md:col-span-1' : ''
-            }`}
+            key={dept.name}
+            href={dept.href}
+            className="group block relative overflow-hidden bg-[#F5F2EC] border border-[#E0DCD3] hover:border-[#1F4D3A] transition-colors"
           >
-            <Image
-              src={cat.image}
-              alt={cat.name}
-              fill
-              sizes="(max-width: 640px) 50vw, 20vw"
-              className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-            />
-            {/* Gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-            {/* Label info */}
-            <div className="absolute bottom-3 left-3 right-3 text-white">
-              <span className="text-[10px] text-white/80 font-mono block mb-0.5">
-                {cat.itemsCount}
-              </span>
-              <h3 className="font-serif-brand text-base sm:text-lg font-bold leading-tight group-hover:text-emerald-200 transition-colors">
-                {cat.name}
-              </h3>
-              <p className="text-[11px] text-white/70 line-clamp-1 mt-0.5 hidden sm:block">
-                {cat.desc}
-              </p>
+            <div className="relative aspect-[3/4] overflow-hidden">
+              <Image
+                src={dept.image}
+                alt={dept.name}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
+              <div className="absolute bottom-0 inset-x-0 p-3.5 text-white space-y-0.5">
+                <h3 className="font-serif-brand text-sm sm:text-base font-bold leading-tight">
+                  {dept.name}
+                </h3>
+                <p className="text-[10px] text-white/80 line-clamp-1 font-sans">
+                  {dept.sub}
+                </p>
+              </div>
             </div>
           </Link>
         ))}
@@ -94,4 +88,3 @@ export const CategoryTiles: React.FC = () => {
     </section>
   );
 };
-

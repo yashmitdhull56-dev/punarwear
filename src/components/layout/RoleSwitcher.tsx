@@ -12,49 +12,45 @@ export const RoleSwitcher: React.FC = () => {
   const warningCount = activeSeller?.warningsCount || 0;
 
   return (
-    <div className="flex items-center gap-1 bg-[#F0EDE6] p-1 rounded-full border border-warm text-xs font-medium">
+    <div className="inline-flex items-center rounded-sm border border-[#E0DCD3] bg-white p-0.5 text-[11px] font-medium tracking-wider uppercase">
       <button
         onClick={() => setRole('buyer')}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
+        className={`px-3 py-1 rounded-[2px] transition-all duration-150 ${
           currentRole === 'buyer'
-            ? 'bg-forest text-white shadow-sm font-semibold'
-            : 'text-charcoal-muted hover:text-charcoal'
+            ? 'bg-[#1F4D3A] text-white font-semibold'
+            : 'text-[#666666] hover:text-[#222222]'
         }`}
-        title="View as Buyer (Browse, Purchase, Track, Returns)"
+        title="Browse and buy pre-owned fashion"
       >
-        <ShoppingBag className="w-3.5 h-3.5" />
-        <span>Buyer</span>
+        Buyer
       </button>
 
       <button
         onClick={() => setRole('seller')}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
+        className={`px-3 py-1 rounded-[2px] transition-all duration-150 flex items-center gap-1 ${
           currentRole === 'seller'
-            ? 'bg-forest text-white shadow-sm font-semibold'
-            : 'text-charcoal-muted hover:text-charcoal'
+            ? 'bg-[#1F4D3A] text-white font-semibold'
+            : 'text-[#666666] hover:text-[#222222]'
         }`}
-        title="View as Seller (List Items, Ship Orders, Payouts)"
+        title="Manage wardrobe listings and courier dispatch"
       >
-        <Store className="w-3.5 h-3.5" />
         <span>Seller</span>
         {warningCount > 0 && (
-          <span className="w-2 h-2 rounded-full bg-terracotta" title={`${warningCount} warning`} />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#C8553D]" />
         )}
       </button>
 
       <button
         onClick={() => setRole('admin')}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
+        className={`px-3 py-1 rounded-[2px] transition-all duration-150 ${
           currentRole === 'admin'
-            ? 'bg-terracotta text-white shadow-sm font-semibold'
-            : 'text-charcoal-muted hover:text-charcoal'
+            ? 'bg-[#C8553D] text-white font-semibold'
+            : 'text-[#666666] hover:text-[#222222]'
         }`}
-        title="View as Admin (Review queue, Returns, Payouts, Settings)"
+        title="Admin quality review and returns oversight"
       >
-        <Shield className="w-3.5 h-3.5" />
-        <span>Admin</span>
+        Admin
       </button>
     </div>
   );
 };
-

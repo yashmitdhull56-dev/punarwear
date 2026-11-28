@@ -15,22 +15,23 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
+  // Architectural, professional luxury styling: subtle 4px radius, clean letter-spacing, precise height
   const baseClasses =
-    'inline-flex items-center justify-center font-medium rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed touch-target';
+    'inline-flex items-center justify-center font-medium rounded-sm transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-offset-1 disabled:opacity-40 disabled:cursor-not-allowed select-none';
 
   const sizeClasses = {
-    sm: 'text-xs px-3.5 py-1.5 h-9',
-    md: 'text-sm px-5 py-2.5 h-11',
-    lg: 'text-base px-6 py-3.5 h-13',
+    sm: 'text-xs px-3.5 h-8 tracking-wider uppercase',
+    md: 'text-xs sm:text-sm px-5 h-11 tracking-wide',
+    lg: 'text-sm px-7 h-12 tracking-wide font-semibold',
   };
 
   const variantClasses = {
-    primary: 'bg-forest hover:bg-forest-hover text-white focus:ring-forest shadow-sm',
-    accent: 'bg-terracotta hover:bg-terracotta-hover text-white focus:ring-terracotta shadow-sm',
-    secondary: 'bg-[#EBF3EF] hover:bg-[#D5E5DE] text-forest focus:ring-forest',
-    outline: 'border border-warm hover:border-forest text-charcoal bg-white hover:bg-[#FAF7F2] focus:ring-forest',
-    ghost: 'text-charcoal hover:bg-[#FAF7F2] focus:ring-warm',
-    danger: 'bg-red-600 hover:bg-red-700 text-white focus:ring-red-600 shadow-sm',
+    primary: 'bg-[#1F4D3A] hover:bg-[#163B2C] text-white focus:ring-[#1F4D3A] border border-transparent shadow-xs',
+    accent: 'bg-[#C8553D] hover:bg-[#AF442E] text-white focus:ring-[#C8553D] border border-transparent shadow-xs',
+    secondary: 'bg-[#EBF3EF] hover:bg-[#DFECE6] text-[#1F4D3A] border border-[#1F4D3A]/10',
+    outline: 'border border-[#D9D4CB] hover:border-[#222222] text-[#222222] bg-white hover:bg-[#FAF7F2]',
+    ghost: 'text-[#222222] hover:bg-[#FAF7F2] border border-transparent',
+    danger: 'bg-rose-700 hover:bg-rose-800 text-white focus:ring-rose-700',
   };
 
   return (
@@ -41,11 +42,11 @@ export const Button: React.FC<ButtonProps> = ({
     >
       {isLoading ? (
         <span className="flex items-center gap-2">
-          <svg className="animate-spin h-4 w-4 text-current" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin h-3.5 w-3.5 text-current" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
           </svg>
-          <span>Processing...</span>
+          <span className="text-xs">Processing...</span>
         </span>
       ) : (
         children
@@ -53,4 +54,3 @@ export const Button: React.FC<ButtonProps> = ({
     </button>
   );
 };
-

@@ -31,19 +31,19 @@ export default function AdminOverviewPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2 gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between pb-3 border-b border-warm/80 gap-3">
         <div>
-          <span className="text-xs uppercase tracking-wider font-semibold text-terracotta">
-            Punarwear Control Room
+          <span className="text-[10px] tracking-widest uppercase font-semibold text-terracotta block mb-1">
+            Punarwear Control Center
           </span>
-          <h1 className="font-serif-brand text-2xl sm:text-3xl font-bold text-charcoal">
-            Platform Operations & Escrow
+          <h1 className="font-serif-brand text-2xl sm:text-3xl font-normal tracking-tight text-charcoal">
+            Operations & Escrow Governance
           </h1>
         </div>
-        <div className="flex items-center gap-2 text-xs text-charcoal-muted bg-white border border-warm px-3.5 py-1.5 rounded-full">
-          <span>Escrow Status: <strong className="text-emerald-700">Healthy</strong></span>
+        <div className="flex items-center gap-2 text-[11px] text-charcoal/60 bg-white border border-warm/80 px-3.5 py-1.5 rounded-sm">
+          <span>Escrow Status: <strong className="text-emerald-700 font-medium">Operational</strong></span>
           <span>•</span>
-          <span>All Indian Pin Codes Active</span>
+          <span>All Indian Pincodes Active</span>
         </div>
       </div>
 
@@ -53,42 +53,42 @@ export default function AdminOverviewPage() {
       {/* KPI Cards Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* GMV */}
-        <div className="bg-white rounded-2xl border border-warm p-5 space-y-1">
-          <span className="text-xs text-charcoal-muted">Gross Merchandise Value (GMV)</span>
-          <p className="font-serif-brand text-2xl sm:text-3xl font-bold text-charcoal">
+        <div className="bg-white rounded-sm border border-warm/80 p-5 space-y-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-charcoal/50 block">Gross Merchandise Value (GMV)</span>
+          <p className="font-serif-brand text-2xl sm:text-3xl font-normal text-charcoal">
             ₹{totalGMV.toLocaleString('en-IN')}
           </p>
-          <span className="text-[11px] text-emerald-700 font-medium">100% Razorpay Escrow</span>
+          <span className="text-[10px] text-emerald-700 font-medium tracking-wide uppercase">100% Razorpay Escrow</span>
         </div>
 
         {/* Commissions */}
-        <div className="bg-white rounded-2xl border border-warm p-5 space-y-1">
-          <span className="text-xs text-charcoal-muted">Platform Commission Earned</span>
-          <p className="font-serif-brand text-2xl sm:text-3xl font-bold text-forest">
+        <div className="bg-white rounded-sm border border-warm/80 p-5 space-y-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-charcoal/50 block">Platform Commission Earned</span>
+          <p className="font-serif-brand text-2xl sm:text-3xl font-normal text-forest">
             ₹{totalCommissions.toLocaleString('en-IN')}
           </p>
-          <span className="text-[11px] text-charcoal-muted">Based on ₹5, ₹20, ₹50 tiers</span>
+          <span className="text-[10px] text-charcoal/50 font-mono">₹5 / ₹20 / ₹50 Tiers</span>
         </div>
 
         {/* Pending Queue */}
-        <div className="bg-white rounded-2xl border border-warm p-5 space-y-1">
-          <span className="text-xs text-charcoal-muted">Pending Raw Media Reviews</span>
-          <p className="font-serif-brand text-2xl sm:text-3xl font-bold text-terracotta">
+        <div className="bg-white rounded-sm border border-warm/80 p-5 space-y-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-charcoal/50 block">Pending Media Reviews</span>
+          <p className="font-serif-brand text-2xl sm:text-3xl font-normal text-terracotta">
             {pendingListings.length}
           </p>
-          <Link href="/admin/listings" className="text-[11px] text-terracotta font-semibold hover:underline">
+          <Link href="/admin/listings" className="text-[11px] text-terracotta font-medium hover:underline block uppercase tracking-wider">
             Inspect Queue →
           </Link>
         </div>
 
         {/* Return Disputes */}
-        <div className="bg-white rounded-2xl border border-warm p-5 space-y-1">
-          <span className="text-xs text-charcoal-muted">Active Return Claims</span>
-          <p className="font-serif-brand text-2xl sm:text-3xl font-bold text-charcoal">
+        <div className="bg-white rounded-sm border border-warm/80 p-5 space-y-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-charcoal/50 block">Active Return Claims</span>
+          <p className="font-serif-brand text-2xl sm:text-3xl font-normal text-charcoal">
             {pendingReturns.length}
           </p>
-          <Link href="/admin/returns" className="text-[11px] text-forest font-semibold hover:underline">
-            Side-by-side Review →
+          <Link href="/admin/returns" className="text-[11px] text-forest font-medium hover:underline block uppercase tracking-wider">
+            Review Claims →
           </Link>
         </div>
       </div>
@@ -97,37 +97,37 @@ export default function AdminOverviewPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* Queue 1: Listings Waiting for Approval */}
-        <div className="bg-white rounded-2xl border border-warm p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-warm">
+        <div className="bg-white rounded-sm border border-warm/80 p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-warm/80">
             <div>
-              <h2 className="font-semibold text-base text-charcoal">Listings Review Queue</h2>
-              <p className="text-xs text-charcoal-muted">Requires 4 photos + 1 natural daylight video check</p>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-charcoal">Listings Review Queue</h2>
+              <p className="text-xs text-charcoal/60 font-light">4 photos + daylight video compliance check</p>
             </div>
-            <Link href="/admin/listings" className="text-xs text-forest font-semibold hover:underline">
+            <Link href="/admin/listings" className="text-[11px] text-forest font-semibold uppercase tracking-wider hover:underline">
               View All ({pendingListings.length})
             </Link>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {pendingListings.length === 0 ? (
-              <p className="text-xs text-charcoal-muted py-6 text-center">
-                Review queue is clear! All submissions inspected.
+              <p className="text-xs text-charcoal/50 py-8 text-center font-light">
+                Review queue is clear. All submissions inspected.
               </p>
             ) : (
               pendingListings.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3 rounded-xl bg-[#FAF7F2] border border-warm flex items-center justify-between gap-3 text-xs"
+                  className="p-3 rounded-sm bg-[#FAF7F2]/50 border border-warm/80 flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="min-w-0">
-                    <span className="font-bold text-charcoal truncate block">{item.title}</span>
-                    <span className="text-charcoal-muted text-[11px]">
+                    <span className="font-medium text-charcoal truncate block">{item.title}</span>
+                    <span className="text-charcoal/60 text-[11px]">
                       ₹{item.price} • {item.category} • Size {item.size}
                     </span>
                   </div>
                   <Link
                     href="/admin/listings"
-                    className="bg-forest text-white text-[11px] font-medium px-3 py-1.5 rounded-full flex-shrink-0"
+                    className="bg-forest text-white text-[10px] uppercase tracking-wider font-semibold px-3 py-1.5 rounded-sm flex-shrink-0"
                   >
                     Inspect
                   </Link>
@@ -138,39 +138,41 @@ export default function AdminOverviewPage() {
         </div>
 
         {/* Queue 2: Eligible Payouts Waiting for Batching */}
-        <div className="bg-white rounded-2xl border border-warm p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-warm">
+        <div className="bg-white rounded-sm border border-warm/80 p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-warm/80">
             <div>
-              <h2 className="font-semibold text-base text-charcoal">Payout-Eligible Orders</h2>
-              <p className="text-xs text-charcoal-muted">Passed 5-day return window without dispute</p>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-charcoal">Payout-Eligible Orders</h2>
+              <p className="text-xs text-charcoal/60 font-light">Passed 5-day return window without dispute</p>
             </div>
-            <Link href="/admin/payouts" className="text-xs text-forest font-semibold hover:underline">
+            <Link href="/admin/payouts" className="text-[11px] text-forest font-semibold uppercase tracking-wider hover:underline">
               Batch Payouts ({eligiblePayouts.length})
             </Link>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {eligiblePayouts.length === 0 ? (
-              <p className="text-xs text-charcoal-muted py-6 text-center">
-                No orders waiting for payout release at this moment.
+              <p className="text-xs text-charcoal/50 py-8 text-center font-light">
+                No orders pending payout settlement.
               </p>
             ) : (
-              eligiblePayouts.map((ord) => (
+              eligiblePayouts.map((order) => (
                 <div
-                  key={ord.id}
-                  className="p-3 rounded-xl bg-[#FAF7F2] border border-warm flex items-center justify-between gap-3 text-xs"
+                  key={order.id}
+                  className="p-3 rounded-sm bg-[#FAF7F2]/50 border border-warm/80 flex items-center justify-between gap-3 text-xs"
                 >
-                  <div>
-                    <span className="font-bold text-charcoal">Order #{ord.id}</span>
-                    <span className="block text-forest font-semibold">
-                      Payout: ₹{ord.sellerPayoutAmount}
+                  <div className="min-w-0">
+                    <span className="font-medium text-charcoal truncate block">
+                      Order #{order.id.slice(-6).toUpperCase()}
+                    </span>
+                    <span className="text-charcoal/60 text-[11px]">
+                      Net Payout: ₹{order.sellerPayoutAmount} • Item: {order.listing?.title || order.listingId}
                     </span>
                   </div>
                   <Link
                     href="/admin/payouts"
-                    className="bg-forest text-white text-[11px] font-medium px-3 py-1.5 rounded-full"
+                    className="bg-terracotta text-white text-[10px] uppercase tracking-wider font-semibold px-3 py-1.5 rounded-sm flex-shrink-0"
                   >
-                    Mark Paid
+                    Release Payout
                   </Link>
                 </div>
               ))

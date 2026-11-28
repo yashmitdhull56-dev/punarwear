@@ -99,15 +99,18 @@ export default function BrowseClient() {
     (searchQuery ? 1 : 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       {/* Header title & Active controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-warm gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between pb-6 border-b border-warm/80 gap-4">
         <div>
-          <h1 className="font-serif-brand text-2xl sm:text-3xl font-bold text-charcoal">
-            {selectedCategory !== 'All' ? `${selectedCategory} Collection` : 'All Pre-Owned Listings'}
+          <span className="text-[10px] tracking-widest uppercase font-semibold text-charcoal/60 block mb-1">
+            Curated Catalog
+          </span>
+          <h1 className="font-serif-brand text-2xl sm:text-4xl font-normal tracking-tight text-charcoal">
+            {selectedCategory !== 'All' ? `${selectedCategory} Collection` : 'All Verified Garments'}
           </h1>
-          <p className="text-xs sm:text-sm text-charcoal-muted mt-1">
-            Showing <strong className="text-forest font-semibold">{filteredListings.length}</strong> verified raw items available across India
+          <p className="text-xs text-charcoal/60 mt-1 font-light">
+            Showing <strong className="text-forest font-medium">{filteredListings.length}</strong> authenticated items with daylight media
           </p>
         </div>
 
@@ -115,20 +118,20 @@ export default function BrowseClient() {
           {/* Mobile Filter Toggle Button */}
           <button
             onClick={() => setMobileFiltersOpen(true)}
-            className="md:hidden flex items-center gap-2 bg-white border border-warm text-charcoal text-xs font-medium px-4 py-2.5 rounded-full shadow-xs"
+            className="md:hidden flex items-center gap-2 bg-white border border-warm/80 text-charcoal text-[11px] font-medium tracking-wider uppercase px-4 py-2.5 rounded-sm"
           >
-            <SlidersHorizontal className="w-4 h-4 text-forest" />
+            <SlidersHorizontal className="w-3.5 h-3.5 text-forest" />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-forest text-white text-[10px] flex items-center justify-center">
+              <span className="w-4 h-4 rounded-[2px] bg-forest text-white text-[9px] font-bold flex items-center justify-center">
                 {activeFilterCount}
               </span>
             )}
           </button>
 
           {/* Sort Selector */}
-          <div className="flex items-center gap-2 bg-white border border-warm rounded-full px-3 py-1.5 text-xs text-charcoal">
-            <ArrowUpDown className="w-3.5 h-3.5 text-charcoal-muted" />
+          <div className="flex items-center gap-2 bg-white border border-warm/80 rounded-sm px-3.5 py-2 text-xs text-charcoal">
+            <ArrowUpDown className="w-3 h-3 text-charcoal/50" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
@@ -143,19 +146,19 @@ export default function BrowseClient() {
       </div>
 
       {/* Main Browse Layout (Sidebar + Grid) */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pt-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pt-8">
         
         {/* Desktop Sidebar Filters */}
         <aside className="hidden md:block space-y-6">
-          <div className="flex items-center justify-between pb-3 border-b border-warm">
-            <span className="font-semibold text-sm text-charcoal flex items-center gap-1.5">
-              <Filter className="w-4 h-4 text-forest" />
-              <span>Filters</span>
+          <div className="flex items-center justify-between pb-3 border-b border-warm/80">
+            <span className="text-[11px] font-semibold tracking-wider uppercase text-charcoal flex items-center gap-2">
+              <Filter className="w-3.5 h-3.5 text-forest" />
+              <span>Filter Catalog</span>
             </span>
             {activeFilterCount > 0 && (
               <button
                 onClick={resetFilters}
-                className="text-xs text-terracotta hover:underline font-medium"
+                className="text-[11px] text-terracotta hover:underline font-medium uppercase tracking-wider"
               >
                 Reset All
               </button>
@@ -164,18 +167,18 @@ export default function BrowseClient() {
 
           {/* Category */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal mb-2.5">
+            <h4 className="text-[10px] font-semibold uppercase tracking-widest text-charcoal/60 mb-2.5">
               Department
             </h4>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`w-full text-left text-xs px-2.5 py-1.5 rounded-lg transition-all flex items-center justify-between ${
+                  className={`w-full text-left text-xs px-3 py-2 rounded-sm transition-all flex items-center justify-between ${
                     selectedCategory === cat
                       ? 'bg-forest text-white font-medium'
-                      : 'text-charcoal hover:bg-[#FAF7F2]'
+                      : 'text-charcoal hover:bg-white hover:text-forest'
                   }`}
                 >
                   <span>{cat}</span>
@@ -185,12 +188,12 @@ export default function BrowseClient() {
           </div>
 
           {/* Max Price Slider */}
-          <div className="pt-4 border-t border-warm">
+          <div className="pt-5 border-t border-warm/80">
             <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal">
+              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-charcoal/60">
                 Max Price
               </h4>
-              <span className="text-xs font-bold text-forest">₹{maxPrice.toLocaleString('en-IN')}</span>
+              <span className="text-xs font-semibold text-forest">₹{maxPrice.toLocaleString('en-IN')}</span>
             </div>
             <input
               type="range"
@@ -201,11 +204,11 @@ export default function BrowseClient() {
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full accent-forest cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] text-charcoal-light mt-1">
+            <div className="flex justify-between text-[10px] text-charcoal/50 mt-1 font-mono">
               <span>₹100</span>
               <span
                 onClick={() => setMaxPrice(500)}
-                className="text-terracotta cursor-pointer font-bold underline"
+                className="text-terracotta cursor-pointer font-semibold underline underline-offset-2"
               >
                 ₹500 Tier
               </span>
@@ -214,19 +217,19 @@ export default function BrowseClient() {
           </div>
 
           {/* Size */}
-          <div className="pt-4 border-t border-warm">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal mb-2.5">
+          <div className="pt-5 border-t border-warm/80">
+            <h4 className="text-[10px] font-semibold uppercase tracking-widest text-charcoal/60 mb-2.5">
               Size
             </h4>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5">
               {sizes.map((sz) => (
                 <button
                   key={sz}
                   onClick={() => setSelectedSize(sz)}
-                  className={`text-xs py-1.5 rounded-lg border text-center transition-all ${
+                  className={`text-[11px] py-1.5 rounded-sm border text-center font-mono transition-all ${
                     selectedSize === sz
                       ? 'bg-forest text-white border-forest font-medium'
-                      : 'border-warm bg-white text-charcoal hover:border-charcoal'
+                      : 'border-warm/80 bg-white text-charcoal hover:border-forest/40'
                   }`}
                 >
                   {sz}
@@ -236,19 +239,19 @@ export default function BrowseClient() {
           </div>
 
           {/* Condition */}
-          <div className="pt-4 border-t border-warm">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal mb-2.5">
+          <div className="pt-5 border-t border-warm/80">
+            <h4 className="text-[10px] font-semibold uppercase tracking-widest text-charcoal/60 mb-2.5">
               Condition
             </h4>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {conditions.map((cond) => (
                 <button
                   key={cond}
                   onClick={() => setSelectedCondition(cond)}
-                  className={`w-full text-left text-xs px-2.5 py-1.5 rounded-lg transition-all ${
+                  className={`w-full text-left text-xs px-3 py-1.5 rounded-sm transition-all ${
                     selectedCondition === cond
                       ? 'bg-forest text-white font-medium'
-                      : 'text-charcoal hover:bg-[#FAF7F2]'
+                      : 'text-charcoal hover:bg-white hover:text-forest'
                   }`}
                 >
                   {cond}
@@ -258,19 +261,19 @@ export default function BrowseClient() {
           </div>
 
           {/* Gender */}
-          <div className="pt-4 border-t border-warm">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal mb-2.5">
+          <div className="pt-5 border-t border-warm/80">
+            <h4 className="text-[10px] font-semibold uppercase tracking-widest text-charcoal/60 mb-2.5">
               Gender / Fit
             </h4>
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {genders.map((g) => (
                 <button
                   key={g}
                   onClick={() => setSelectedGender(g)}
-                  className={`w-full text-left text-xs px-2.5 py-1.5 rounded-lg transition-all ${
+                  className={`w-full text-left text-xs px-3 py-1.5 rounded-sm transition-all ${
                     selectedGender === g
                       ? 'bg-forest text-white font-medium'
-                      : 'text-charcoal hover:bg-[#FAF7F2]'
+                      : 'text-charcoal hover:bg-white hover:text-forest'
                   }`}
                 >
                   {g}
@@ -283,25 +286,25 @@ export default function BrowseClient() {
         {/* Listings Grid */}
         <main className="md:col-span-3">
           {filteredListings.length === 0 ? (
-            <div className="text-center py-16 bg-white rounded-2xl border border-warm p-8 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-forest-light text-forest mx-auto flex items-center justify-center">
-                <Sparkles className="w-6 h-6 text-forest" />
+            <div className="text-center py-20 bg-white rounded-sm border border-warm/80 p-8 space-y-4">
+              <div className="w-10 h-10 rounded-sm bg-forest/5 text-forest mx-auto flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-forest" />
               </div>
-              <h3 className="font-serif-brand text-xl font-bold text-charcoal">
-                No matching clothes found
+              <h3 className="font-serif-brand text-xl font-normal text-charcoal">
+                No matching garments found
               </h3>
-              <p className="text-xs sm:text-sm text-charcoal-muted max-w-sm mx-auto">
+              <p className="text-xs text-charcoal/60 max-w-sm mx-auto font-light">
                 Try widening your price range or clearing specific size and department filters.
               </p>
               <button
                 onClick={resetFilters}
-                className="bg-forest text-white text-xs px-5 py-2.5 rounded-full font-medium hover:bg-forest-hover"
+                className="bg-forest text-white text-[11px] tracking-wider uppercase px-5 py-2.5 rounded-sm font-medium hover:bg-forest/90"
               >
                 Reset All Filters
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {filteredListings.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -314,16 +317,16 @@ export default function BrowseClient() {
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 flex bg-black/60 backdrop-blur-xs md:hidden">
           <div className="w-4/5 max-w-xs bg-white h-full ml-auto p-5 overflow-y-auto space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-warm">
-              <h3 className="font-semibold text-base text-charcoal">Filter Clothes</h3>
-              <button onClick={() => setMobileFiltersOpen(false)} className="p-1">
-                <X className="w-5 h-5 text-charcoal" />
+            <div className="flex items-center justify-between pb-3 border-b border-warm/80">
+              <h3 className="font-serif-brand text-base text-charcoal">Filter Garments</h3>
+              <button onClick={() => setMobileFiltersOpen(false)} className="p-1 text-charcoal/70">
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Department */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal mb-2">
+              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-charcoal/60 mb-2">
                 Department
               </h4>
               <div className="grid grid-cols-2 gap-1.5">
@@ -331,10 +334,10 @@ export default function BrowseClient() {
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`text-xs p-2 rounded-lg border text-center ${
+                    className={`text-xs p-2 rounded-sm border text-center ${
                       selectedCategory === cat
                         ? 'bg-forest text-white border-forest font-medium'
-                        : 'border-warm text-charcoal'
+                        : 'border-warm/80 text-charcoal bg-white'
                     }`}
                   >
                     {cat}
@@ -346,8 +349,8 @@ export default function BrowseClient() {
             {/* Max Price */}
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="font-bold">Max Price:</span>
-                <span className="text-forest font-bold">₹{maxPrice}</span>
+                <span className="text-[10px] uppercase tracking-wider text-charcoal/60">Max Price:</span>
+                <span className="text-forest font-semibold">₹{maxPrice}</span>
               </div>
               <input
                 type="range"
@@ -362,7 +365,7 @@ export default function BrowseClient() {
 
             {/* Sizes */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal mb-2">
+              <h4 className="text-[10px] font-semibold uppercase tracking-widest text-charcoal/60 mb-2">
                 Size
               </h4>
               <div className="grid grid-cols-4 gap-1.5">
@@ -370,10 +373,10 @@ export default function BrowseClient() {
                   <button
                     key={sz}
                     onClick={() => setSelectedSize(sz)}
-                    className={`text-xs py-1.5 rounded-lg border text-center ${
+                    className={`text-xs py-1.5 rounded-sm border text-center font-mono ${
                       selectedSize === sz
-                        ? 'bg-forest text-white border-forest'
-                        : 'border-warm text-charcoal'
+                        ? 'bg-forest text-white border-forest font-medium'
+                        : 'border-warm/80 text-charcoal bg-white'
                     }`}
                   >
                     {sz}
@@ -382,16 +385,16 @@ export default function BrowseClient() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-warm flex gap-2">
+            <div className="pt-4 border-t border-warm/80 flex gap-2">
               <button
                 onClick={resetFilters}
-                className="flex-1 py-2 text-xs border border-warm rounded-full font-medium"
+                className="flex-1 py-2.5 text-[11px] uppercase tracking-wider border border-warm/80 rounded-sm font-medium"
               >
                 Reset
               </button>
               <button
                 onClick={() => setMobileFiltersOpen(false)}
-                className="flex-1 py-2 text-xs bg-forest text-white rounded-full font-medium"
+                className="flex-1 py-2.5 text-[11px] uppercase tracking-wider bg-forest text-white rounded-sm font-medium"
               >
                 Apply ({filteredListings.length})
               </button>

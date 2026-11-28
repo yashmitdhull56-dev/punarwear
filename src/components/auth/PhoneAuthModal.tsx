@@ -17,7 +17,6 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const { setRole } = useStore();
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [step, setStep] = useState<'enter_phone' | 'enter_otp'>('enter_phone');
@@ -41,7 +40,7 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValidIndianNumber) {
-      setErrorMsg('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number.');
       return;
     }
 
@@ -56,11 +55,9 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
         });
 
         if (error) {
-          // If SMS provider not yet configured in Supabase console, inform user gracefully
           if (error.message.includes('sms') || error.message.includes('provider')) {
             console.warn('Supabase SMS provider notice:', error.message);
-            // Allow simulation in testing if SMS gateway is in sandbox
-            setErrorMsg(`Supabase Notice: ${error.message}. (Test OTP: 123456)`);
+            setErrorMsg(`Supabase Notice: ${error.message} (Test OTP: 123456)`);
           } else {
             setErrorMsg(error.message);
             setLoading(false);
@@ -72,7 +69,7 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
       setStep('enter_otp');
       setCountdown(30);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to send OTP. Please try again.');
+      setErrorMsg(err.message || 'Failed to send OTP.');
     } finally {
       setLoading(false);
     }
@@ -81,7 +78,7 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (otpCode.trim().length !== 6) {
-      setErrorMsg('Please enter the 6-digit OTP code received on your phone.');
+      setErrorMsg('Please enter the complete 6-digit verification code.');
       return;
     }
 
@@ -98,18 +95,16 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
         });
 
         if (error) {
-          // Check for simulated test OTP fallback
           if (otpCode.trim() === '123456') {
-            // Test OTP accepted
+            // Simulated fallback
           } else {
-            setErrorMsg(error.message || 'Invalid OTP code entered.');
+            setErrorMsg(error.message || 'Invalid code.');
             setLoading(false);
             return;
           }
         }
       }
 
-      // Successfully authenticated
       if (typeof window !== 'undefined') {
         localStorage.setItem('punarwear_user_phone', `+91 ${cleanPhone}`);
       }
@@ -124,33 +119,34 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border border-warm shadow-2xl relative space-y-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white rounded-sm max-w-sm w-full p-7 border border-[#E0DCD3] shadow-2xl relative space-y-6">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-1.5 rounded-full text-charcoal-muted hover:text-charcoal hover:bg-[#FAF7F2] transition-colors"
+          className="absolute top-4 right-4 p-1.5 text-[#888888] hover:text-[#222222] transition-colors"
+          aria-label="Close"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         {/* Modal Brand Header */}
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-forest-light text-forest mx-auto flex items-center justify-center shadow-xs">
-            <Phone className="w-6 h-6 text-forest" />
-          </div>
-          <h3 className="font-serif-brand text-2xl font-bold text-charcoal">
-            {step === 'enter_phone' ? 'Login with Mobile OTP' : 'Verify SMS Code'}
+        <div className="space-y-1.5 pt-2">
+          <span className="text-[10px] tracking-[0.2em] font-bold uppercase text-[#C8553D]">
+            Member Access
+          </span>
+          <h3 className="font-serif-brand text-2xl font-bold text-[#222222]">
+            {step === 'enter_phone' ? 'Sign in with Mobile' : 'Verify Code'}
           </h3>
-          <p className="text-xs text-charcoal-muted max-w-xs mx-auto">
+          <p className="text-xs text-[#666666] leading-relaxed">
             {step === 'enter_phone'
-              ? 'Enter your Indian mobile number. We will send a 6-digit verification code via SMS.'
-              : `Enter the 6-digit OTP sent to +91 ${cleanPhone}`}
+              ? 'Receive a 6-digit one-time code via SMS. Zero passwords.'
+              : `Code dispatched to +91 ${cleanPhone}`}
           </p>
         </div>
 
         {errorMsg && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs p-3 rounded-xl">
+          <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-xs p-3 rounded-sm leading-relaxed">
             {errorMsg}
           </div>
         )}
@@ -158,11 +154,11 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
         {step === 'enter_phone' ? (
           <form onSubmit={handleSendOtp} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1.5">
-                Indian Mobile Number
+              <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#555555] mb-1.5">
+                Mobile Number
               </label>
-              <div className="flex items-center rounded-xl border border-warm bg-[#FAF7F2] overflow-hidden focus-within:border-forest focus-within:ring-1 focus-within:ring-forest transition-all">
-                <span className="px-3.5 py-3 text-sm font-semibold text-forest bg-warm/50 border-r border-warm flex items-center gap-1">
+              <div className="flex items-center border border-[#D9D4CB] bg-[#FAF7F2] focus-within:border-[#1F4D3A] focus-within:bg-white rounded-sm transition-colors">
+                <span className="px-3 py-2.5 text-xs font-semibold text-[#1F4D3A] border-r border-[#D9D4CB] bg-[#F2EFE9]/60 flex items-center gap-1 select-none">
                   <span>🇮🇳</span>
                   <span>+91</span>
                 </span>
@@ -174,84 +170,80 @@ export const PhoneAuthModal: React.FC<PhoneAuthModalProps> = ({
                   placeholder="98765 43210"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="w-full bg-transparent p-3 text-sm font-medium text-charcoal placeholder-charcoal-light focus:outline-none font-mono"
+                  className="w-full bg-transparent px-3 py-2.5 text-sm font-medium text-[#222222] placeholder-[#AAAAAA] focus:outline-none font-mono"
                 />
               </div>
-              <p className="text-[11px] text-charcoal-muted mt-1.5">
-                Instant OTP via SMS. Zero passwords needed.
-              </p>
             </div>
 
             <Button
               type="submit"
-              variant="accent"
-              size="lg"
+              variant="primary"
+              size="md"
               className="w-full"
               disabled={!isValidIndianNumber || loading}
               isLoading={loading}
             >
-              <span>Send Verification OTP</span>
-              <ArrowRight className="w-4 h-4 ml-1.5" />
+              <span>Continue via SMS</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
             </Button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1.5 text-center">
-                Enter 6-Digit SMS Code
+              <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#555555] mb-2 text-center">
+                Enter 6-Digit OTP
               </label>
               <input
                 type="text"
                 required
                 maxLength={6}
                 autoFocus
-                placeholder="• • • • • •"
+                placeholder="000000"
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                className="w-full text-center tracking-[0.5em] text-2xl font-bold bg-[#FAF7F2] border border-warm rounded-xl p-3 text-forest focus:outline-none focus:border-forest font-mono"
+                className="w-full text-center tracking-[0.4em] text-2xl font-bold bg-[#FAF7F2] border border-[#D9D4CB] focus:border-[#1F4D3A] focus:bg-white rounded-sm py-2.5 text-[#1F4D3A] focus:outline-none font-mono"
               />
             </div>
 
             <Button
               type="submit"
-              variant="accent"
-              size="lg"
+              variant="primary"
+              size="md"
               className="w-full"
               disabled={otpCode.length !== 6 || loading}
               isLoading={loading}
             >
-              Verify & Enter Punarwear
+              Verify & Enter
             </Button>
 
-            <div className="flex items-center justify-between text-xs pt-2">
+            <div className="flex items-center justify-between text-xs pt-1">
               <button
                 type="button"
                 onClick={() => setStep('enter_phone')}
-                className="text-charcoal-muted hover:text-charcoal underline"
+                className="text-[#666666] hover:text-[#222222] underline"
               >
-                Change Phone Number
+                Change number
               </button>
 
               {countdown > 0 ? (
-                <span className="text-charcoal-light">Resend in {countdown}s</span>
+                <span className="text-[#888888] font-mono text-[11px]">Resend in {countdown}s</span>
               ) : (
                 <button
                   type="button"
                   onClick={handleSendOtp}
-                  className="text-forest font-semibold hover:underline flex items-center gap-1"
+                  className="text-[#1F4D3A] font-semibold hover:underline flex items-center gap-1"
                 >
-                  <RotateCw className="w-3.5 h-3.5" />
-                  <span>Resend OTP</span>
+                  <RotateCw className="w-3 h-3" />
+                  <span>Resend</span>
                 </button>
               )}
             </div>
           </form>
         )}
 
-        {/* Security Tag */}
-        <div className="pt-2 border-t border-warm flex items-center justify-center gap-2 text-[11px] text-charcoal-muted">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>Encrypted Indian Resale Gateway • Privacy Guaranteed</span>
+        <div className="pt-2 border-t border-[#EAE6DF] flex items-center justify-center gap-2 text-[10px] uppercase tracking-wider text-[#888888]">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+          <span>Anonymous Resale • Encrypted Auth</span>
         </div>
       </div>
     </div>

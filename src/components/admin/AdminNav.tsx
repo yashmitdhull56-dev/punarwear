@@ -25,7 +25,7 @@ export const AdminNav: React.FC = () => {
   ];
 
   return (
-    <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-3 border-b border-warm text-xs font-medium">
+    <nav className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 border-b border-warm/80 text-[11px] font-medium tracking-wider uppercase">
       {links.map((link) => {
         const Icon = link.icon;
         const isActive = pathname === link.href;
@@ -34,18 +34,18 @@ export const AdminNav: React.FC = () => {
           <Link
             key={link.href}
             href={link.href}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all whitespace-nowrap ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-sm transition-all whitespace-nowrap ${
               isActive
-                ? 'bg-forest text-white font-semibold shadow-xs'
-                : 'bg-white border border-warm text-charcoal hover:border-forest'
+                ? 'bg-forest text-white font-semibold'
+                : 'bg-white border border-warm/80 text-charcoal hover:border-forest/40'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
             <span>{link.label}</span>
             {link.badge !== undefined && link.badge > 0 && (
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                  isActive ? 'bg-terracotta text-white' : 'bg-terracotta-light text-terracotta'
+                className={`text-[9px] px-1.5 py-0.5 rounded-[2px] font-bold ${
+                  isActive ? 'bg-terracotta text-white' : 'bg-terracotta/10 text-terracotta'
                 }`}
               >
                 {link.badge}

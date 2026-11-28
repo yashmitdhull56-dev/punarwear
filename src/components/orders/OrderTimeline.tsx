@@ -1,6 +1,6 @@
 import React from 'react';
 import { OrderStatus } from '@/types';
-import { CheckCircle2, Circle, Clock, Truck, Package, ShieldCheck, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, RotateCcw } from 'lucide-react';
 
 interface OrderTimelineProps {
   status: OrderStatus;
@@ -29,7 +29,6 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
   const getStepIndex = (st: OrderStatus): number => {
     switch (st) {
       case 'placed':
-        return 0;
       case 'paid':
         return 0;
       case 'pickup_scheduled':
@@ -55,7 +54,6 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
 
   const currentIndex = getStepIndex(status);
 
-  // Calculate days remaining in 5-day return window if delivered
   let returnDaysRemaining: number | null = null;
   if (deliveredAt && returnWindowEndsAt) {
     const ends = new Date(returnWindowEndsAt).getTime();
@@ -71,43 +69,45 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
     status === 'refunded';
 
   return (
-    <div className="bg-white rounded-2xl border border-warm p-5 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-warm">
+    <div className="bg-white border border-[#E0DCD3] p-5 sm:p-6 space-y-5 rounded-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E6E1D8]">
         <div>
-          <h3 className="font-semibold text-base text-charcoal">Order & Shipment Timeline</h3>
+          <h3 className="font-serif-brand font-bold text-base text-[#222222]">
+            Shipment & Escrow Progress
+          </h3>
           {trackingNumber && (
-            <p className="text-xs text-charcoal-muted mt-0.5">
-              Courier: <strong className="text-forest">{courierName || 'Delhivery Surface'}</strong> • Tracking: <span className="font-mono text-charcoal">{trackingNumber}</span>
+            <p className="text-xs text-[#666666] mt-0.5">
+              Courier: <strong className="text-[#1F4D3A]">{courierName || 'Delhivery Surface'}</strong> • Tracking: <span className="font-mono text-[#222222]">{trackingNumber}</span>
             </p>
           )}
         </div>
 
         {deliveredAt && returnDaysRemaining !== null && returnDaysRemaining > 0 && !isReturnFlow && (
-          <div className="bg-amber-50 border border-amber-200 text-amber-900 text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 w-fit font-medium">
-            <Clock className="w-3.5 h-3.5 text-amber-700" />
-            <span>{returnDaysRemaining} days remaining in 5-day return window</span>
+          <div className="bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[11px] px-2.5 py-1 rounded-[2px] flex items-center gap-1.5 w-fit font-medium">
+            <Clock className="w-3.5 h-3.5" />
+            <span>{returnDaysRemaining} days remaining in inspection window</span>
           </div>
         )}
       </div>
 
-      {/* Return Flow Notification Banner if active */}
+      {/* Return Flow Notification */}
       {isReturnFlow && (
-        <div className="bg-terracotta-light border border-terracotta/30 p-3.5 rounded-xl text-xs text-terracotta-dark space-y-1">
-          <div className="flex items-center gap-1.5 font-bold text-terracotta">
-            <RotateCcw className="w-4 h-4" />
-            <span>Return Request Status: {status.replace('_', ' ').toUpperCase()}</span>
+        <div className="bg-[#FBF0ED] border border-[#C8553D]/30 p-3.5 text-xs text-[#991B1B] space-y-1 rounded-sm">
+          <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider">
+            <RotateCcw className="w-3.5 h-3.5 text-[#C8553D]" />
+            <span>Return Request: {status.replace('_', ' ').toUpperCase()}</span>
           </div>
-          <p className="text-charcoal-muted">
-            {status === 'return_requested' && 'Your return request along with photos and unboxing video is being verified by Punarwear Admin.'}
-            {status === 'return_approved' && 'Return approved! Courier will pick up the item and refund will be issued.'}
-            {status === 'return_rejected' && 'Return reviewed and rejected according to Punarwear verification policy.'}
-            {status === 'refunded' && 'Full refund credited to your original payment method.'}
+          <p className="text-[#666666]">
+            {status === 'return_requested' && 'Your return request with unboxing video is currently being verified by administration.'}
+            {status === 'return_approved' && 'Return claim approved. Return courier pickup arranged and refund will be processed.'}
+            {status === 'return_rejected' && 'Return reviewed and rejected according to Punarwear verification guidelines.'}
+            {status === 'refunded' && 'Full refund credited to your original payment channel.'}
           </p>
         </div>
       )}
 
-      {/* Vertical Timeline Steps */}
-      <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-warm">
+      {/* Vertical Steps */}
+      <div className="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-[#E0DCD3]">
         {steps.map((step, idx) => {
           const isDone = idx <= currentIndex;
           const isCurrent = idx === currentIndex;
@@ -115,28 +115,28 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
           return (
             <div key={step.key} className="relative flex items-start gap-3">
               <div
-                className={`absolute -left-6 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center transition-all ${
+                className={`absolute -left-6 mt-0.5 w-4 h-4 rounded-full flex items-center justify-center transition-all ${
                   isDone
-                    ? 'bg-forest text-white'
-                    : 'bg-white border-2 border-warm text-charcoal-light'
+                    ? 'bg-[#1F4D3A] text-white'
+                    : 'bg-white border border-[#D9D4CB] text-[#888888]'
                 }`}
               >
                 {isDone ? (
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <CheckCircle2 className="w-3 h-3" />
                 ) : (
-                  <Circle className="w-2.5 h-2.5 text-charcoal-light" />
+                  <Circle className="w-2 h-2 text-[#CCCCCC]" />
                 )}
               </div>
 
               <div>
                 <h4
                   className={`text-xs sm:text-sm font-semibold ${
-                    isCurrent ? 'text-forest' : isDone ? 'text-charcoal' : 'text-charcoal-light'
+                    isCurrent ? 'text-[#1F4D3A]' : isDone ? 'text-[#222222]' : 'text-[#888888]'
                   }`}
                 >
                   {step.label}
                 </h4>
-                <p className="text-xs text-charcoal-muted mt-0.5">{step.desc}</p>
+                <p className="text-xs text-[#666666] mt-0.5">{step.desc}</p>
               </div>
             </div>
           );
@@ -145,4 +145,3 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
     </div>
   );
 };
-

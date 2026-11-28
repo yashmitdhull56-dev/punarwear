@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, Sparkles, ShieldCheck, ArrowRight, Video } from 'lucide-react';
+import { Search, ArrowRight, Shield, Video, CheckCircle2 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 
 export const HeroSection: React.FC = () => {
   const router = useRouter();
@@ -19,88 +20,111 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#FAF7F2] py-12 sm:py-20 border-b border-warm">
-      {/* Subtle organic background glow */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-[#EBF3EF] rounded-full filter blur-3xl opacity-50 -z-10 translate-x-1/3 -translate-y-1/3" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#FBF0ED] rounded-full filter blur-3xl opacity-40 -z-10 -translate-x-1/3 translate-y-1/3" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto text-center space-y-6">
+    <section className="border-b border-[#E6E1D8] bg-[#FAF7F2]">
+      {/* Editorial Hero Layout */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div className="max-w-4xl mx-auto text-center space-y-7">
           
-          {/* Tagline & Badge */}
-          <div className="inline-flex items-center gap-2 bg-white/80 border border-warm px-4 py-1.5 rounded-full shadow-xs">
-            <Sparkles className="w-4 h-4 text-terracotta" />
-            <span className="text-xs font-semibold text-forest tracking-wider uppercase">
-              India&apos;s Resale Fashion Marketplace
-            </span>
+          {/* Subtle Category Pill */}
+          <div className="inline-flex items-center gap-2 border border-[#D9D4CB] bg-white px-3.5 py-1 rounded-sm text-[11px] font-semibold tracking-widest uppercase text-[#1F4D3A]">
+            <span>Verified Indian Resale Platform</span>
           </div>
 
-          <h1 className="font-serif-brand text-4xl sm:text-6xl font-bold tracking-tight text-charcoal leading-tight">
+          {/* Statement Headline */}
+          <h1 className="font-serif-brand text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#222222] leading-[1.08]">
             Wear it again.
           </h1>
 
-          <p className="text-base sm:text-lg text-charcoal-muted max-w-xl mx-auto leading-relaxed">
-            Buy and sell pre-loved Indian ethnic wear, contemporary essentials, and vintage treasures. Verified raw daylight videos, platform escrow, and 100% anonymous transactions.
+          <p className="text-base sm:text-lg text-[#666666] max-w-2xl mx-auto leading-relaxed font-sans">
+            A curated marketplace for pre-owned Indian ethnic wear, contemporary designer silhouettes, and archival handlooms. Daylight video verified. Protected by 5-day escrow.
           </p>
 
-          {/* Search Bar Container */}
-          <form onSubmit={handleSearch} className="max-w-xl mx-auto relative pt-2">
-            <div className="relative flex items-center shadow-md rounded-full bg-white border border-warm overflow-hidden focus-within:ring-2 focus-within:ring-forest transition-all">
-              <Search className="w-5 h-5 text-charcoal-muted ml-4 sm:ml-5 flex-shrink-0" />
+          {/* Search + Action Buttons */}
+          <div className="pt-2 max-w-xl mx-auto space-y-4">
+            <form onSubmit={handleSearch} className="relative">
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search Banarasi sarees, linen shirts, Levi's jackets, kurtas..."
-                className="w-full py-3.5 sm:py-4 px-3 sm:px-4 text-xs sm:text-sm text-charcoal placeholder-charcoal-muted focus:outline-none"
+                placeholder="Search raw silk sarees, khadi kurtas, linen jackets..."
+                className="w-full bg-white border border-[#D9D4CB] rounded-sm py-3.5 pl-11 pr-28 text-xs sm:text-sm text-[#222222] placeholder-[#888888] focus:outline-none focus:border-[#1F4D3A] focus:ring-1 focus:ring-[#1F4D3A] transition-all shadow-xs"
               />
+              <Search className="w-4 h-4 text-[#888888] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <button
                 type="submit"
-                className="bg-forest hover:bg-forest-hover text-white text-xs sm:text-sm font-medium px-5 sm:px-6 py-2.5 sm:py-3 m-1.5 rounded-full transition-colors flex-shrink-0"
+                className="absolute right-1.5 top-1.5 bottom-1.5 bg-[#1F4D3A] hover:bg-[#163B2C] text-white text-xs font-semibold px-4 rounded-sm tracking-wider uppercase transition-colors"
               >
                 Search
               </button>
+            </form>
+
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <Link href="/browse">
+                <Button variant="primary" size="lg">
+                  <span>Explore Collection</span>
+                  <ArrowRight className="w-3.5 h-3.5 ml-2" />
+                </Button>
+              </Link>
+              <Link href="/seller/listings/new">
+                <Button variant="outline" size="lg">
+                  <span>List a Garment</span>
+                </Button>
+              </Link>
             </div>
-          </form>
-
-          {/* Popular quick tags */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-charcoal-muted">
-            <span className="font-medium text-charcoal">Trending:</span>
-            <Link href="/browse?category=Ethnic" className="bg-white border border-warm px-3 py-1 rounded-full hover:border-forest transition-colors">
-              Chanderi & Banarasi
-            </Link>
-            <Link href="/browse?category=Women" className="bg-white border border-warm px-3 py-1 rounded-full hover:border-forest transition-colors">
-              Linen Blazers
-            </Link>
-            <Link href="/browse?priceMax=500" className="bg-terracotta-light text-terracotta font-medium border border-terracotta/20 px-3 py-1 rounded-full hover:bg-terracotta hover:text-white transition-colors">
-              Under ₹500 Gems
-            </Link>
-            <Link href="/browse?category=Vintage" className="bg-white border border-warm px-3 py-1 rounded-full hover:border-forest transition-colors">
-              Vintage Denim
-            </Link>
           </div>
+        </div>
+      </div>
 
-          {/* Action buttons */}
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href="/browse"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-forest hover:bg-forest-hover text-white text-sm font-medium px-6 py-3 rounded-full transition-all shadow-sm"
-            >
-              <span>Explore Collection</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+      {/* 3-Pillar Architectural Trust Strip */}
+      <div className="border-t border-[#E6E1D8] bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 divide-y md:divide-y-0 md:divide-x divide-[#E6E1D8]">
+            
+            <div className="flex items-start gap-3.5 pt-4 md:pt-0">
+              <div className="w-8 h-8 rounded-sm bg-[#FAF7F2] border border-[#E6E1D8] text-[#1F4D3A] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Video className="w-4 h-4" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#222222]">
+                  Raw Daylight Media Standard
+                </h4>
+                <p className="text-xs text-[#666666] leading-relaxed">
+                  Every listed garment requires 4 raw daylight photos and 1 video. Stock photos and heavy editing are strictly barred.
+                </p>
+              </div>
+            </div>
 
-            <Link
-              href="/seller/listings/new"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-[#FAF7F2] text-charcoal border border-warm hover:border-forest text-sm font-medium px-6 py-3 rounded-full transition-all shadow-xs"
-            >
-              <Video className="w-4 h-4 text-terracotta" />
-              <span>Sell With Raw Video</span>
-            </Link>
+            <div className="flex items-start gap-3.5 pt-4 md:pt-0 md:pl-8">
+              <div className="w-8 h-8 rounded-sm bg-[#FAF7F2] border border-[#E6E1D8] text-[#1F4D3A] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <Shield className="w-4 h-4" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#222222]">
+                  5-Day Inspection Escrow
+                </h4>
+                <p className="text-xs text-[#666666] leading-relaxed">
+                  Payment is held securely in platform escrow. The seller is only paid 5 days after verified courier delivery.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3.5 pt-4 md:pt-0 md:pl-8">
+              <div className="w-8 h-8 rounded-sm bg-[#FAF7F2] border border-[#E6E1D8] text-[#1F4D3A] flex items-center justify-center flex-shrink-0 mt-0.5">
+                <CheckCircle2 className="w-4 h-4" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#222222]">
+                  Doorstep Logistics & Anonymity
+                </h4>
+                <p className="text-xs text-[#666666] leading-relaxed">
+                  We schedule courier pickup from the seller and doorstep delivery. Seller identity is never exposed to buyers.
+                </p>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
     </section>
   );
 };
-

@@ -1,92 +1,73 @@
 import React from 'react';
-import { Camera, Truck, RotateCcw, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { Camera, Truck, RotateCcw } from 'lucide-react';
 
 export const HowItWorksSection: React.FC = () => {
   const steps = [
     {
-      step: '01',
-      title: 'List With Raw Daylight Media',
-      desc: 'Sellers upload minimum 4 photos and 1 daylight video showing authentic drape, tags, and condition. No filters or stock photos allowed.',
-      icon: Camera,
-      pill: 'Zero Listing Fee',
+      num: '01',
+      title: 'Daylight Verification',
+      desc: 'Sellers upload 4 raw daylight photos and 1 authentic drape video. Unfiltered and unedited.',
+      tag: 'Zero Listing Fee',
     },
     {
-      step: '02',
-      title: 'Doorstep Courier & Escrow Holding',
-      desc: 'Buyer pays safely through Razorpay. Punarwear arranges doorstep pickup from seller and insured delivery. Money is held securely in platform escrow.',
-      icon: Truck,
-      pill: 'Zero Identity Exchange',
+      num: '02',
+      title: 'Doorstep Courier & Escrow',
+      desc: 'Buyer prepays into platform escrow. We dispatch door-to-door courier. Zero contact exchange.',
+      tag: '100% Anonymous',
     },
     {
-      step: '03',
-      title: '5-Day Inspection & Instant Payout',
-      desc: 'Buyer has 5 full days to inspect with unboxing video. If everything matches, payout is automatically released to seller’s UPI or bank account.',
-      icon: RotateCcw,
-      pill: '100% Guaranteed',
+      num: '03',
+      title: '5-Day Review & Payout',
+      desc: 'Buyer inspects with an unboxing video. Payout transfers automatically to the seller’s UPI/bank.',
+      tag: 'Verified Transfer',
     },
   ];
 
   return (
-    <section className="py-16 bg-white border-t border-warm">
+    <section className="py-16 sm:py-24 bg-white border-t border-[#E6E1D8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs uppercase tracking-wider text-forest font-semibold">
-            Simple & Transparent
+        <div className="max-w-2xl mx-auto text-center mb-14 space-y-2">
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1F4D3A]">
+            The Protocol
           </span>
-          <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold text-charcoal mt-1">
+          <h2 className="font-serif-brand text-3xl sm:text-4xl font-bold text-[#222222]">
             How Punarwear Works
           </h2>
-          <p className="text-sm text-charcoal-muted mt-2">
-            A dignified, privacy-first resale marketplace designed to make pre-loved clothing as reliable as buying new.
+          <p className="text-xs sm:text-sm text-[#666666] leading-relaxed">
+            Eliminating the friction, fraud, and awkward chats of traditional resale through structured escrow.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          {steps.map((st, i) => {
-            const Icon = st.icon;
-            return (
-              <div
-                key={st.step}
-                className="relative bg-[#FAF7F2] p-6 rounded-2xl border border-warm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="font-serif-brand text-3xl font-bold text-forest/40">
-                      {st.step}
-                    </span>
-                    <span className="text-[11px] font-medium bg-white text-forest border border-warm px-2.5 py-1 rounded-full">
-                      {st.pill}
-                    </span>
-                  </div>
-
-                  <div className="w-12 h-12 rounded-xl bg-forest-light text-forest flex items-center justify-center mb-4">
-                    <Icon className="w-6 h-6 text-forest" />
-                  </div>
-
-                  <h3 className="font-serif-brand text-lg font-bold text-charcoal mb-2">
-                    {st.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-charcoal-muted leading-relaxed">
-                    {st.desc}
-                  </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {steps.map((st) => (
+            <div
+              key={st.num}
+              className="bg-[#FAF7F2] p-7 border border-[#E0DCD3] flex flex-col justify-between space-y-6"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-2xl font-bold text-[#1F4D3A]">
+                    {st.num}
+                  </span>
+                  <span className="text-[10px] tracking-widest uppercase font-semibold text-[#555555] border border-[#D9D4CB] bg-white px-2 py-0.5 rounded-[2px]">
+                    {st.tag}
+                  </span>
                 </div>
-              </div>
-            );
-          })}
-        </div>
 
-        <div className="mt-12 text-center">
-          <Link
-            href="/how-it-works"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-forest hover:text-forest-hover"
-          >
-            <span>Read Complete Workflow & Commission Structure</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+                <h3 className="font-serif-brand text-lg font-bold text-[#222222]">
+                  {st.title}
+                </h3>
+
+                <p className="text-xs text-[#666666] leading-relaxed">
+                  {st.desc}
+                </p>
+              </div>
+
+              <div className="h-0.5 w-8 bg-[#1F4D3A]" />
+            </div>
+          ))}
         </div>
       </div>
     </section>
   );
 };
-

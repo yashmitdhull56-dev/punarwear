@@ -9,7 +9,7 @@ import { OrderStatusBadge } from '@/components/ui/Badge';
 import { ReturnRequestModal } from '@/components/orders/ReturnRequestModal';
 import { OrderTimeline } from '@/components/orders/OrderTimeline';
 import { Button } from '@/components/ui/Button';
-import { Package, RotateCcw, Truck, User, MapPin, Heart, Clock, ArrowRight } from 'lucide-react';
+import { Package, Heart, User, ShieldCheck } from 'lucide-react';
 
 export default function AccountPage() {
   const { orders, currentUserId, requestReturn } = useStore();
@@ -27,54 +27,54 @@ export default function AccountPage() {
     unboxingVideoUrl: string;
   }) => {
     requestReturn(data);
-    alert('Return request submitted! Punarwear Admin will review your evidence against the seller listing.');
+    alert('Return claim submitted. Punarwear administration will inspect your unboxing video against original listing media.');
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-8">
       {/* Header Profile Banner */}
-      <div className="bg-white rounded-3xl border border-warm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E0DCD3] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-sm">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-full bg-forest-light text-forest flex items-center justify-center font-bold text-xl font-serif-brand">
-            <User className="w-7 h-7 text-forest" />
+          <div className="w-12 h-12 rounded-sm bg-[#FAF7F2] border border-[#E0DCD3] text-[#1F4D3A] flex items-center justify-center font-bold text-lg font-serif-brand">
+            <User className="w-5 h-5 text-[#1F4D3A]" />
           </div>
-          <div>
+          <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <h1 className="font-serif-brand text-2xl font-bold text-charcoal">My Wardrobe Account</h1>
-              <span className="text-xs font-medium bg-forest-light text-forest px-2.5 py-0.5 rounded-full">
-                Buyer Member
+              <h1 className="font-serif-brand text-2xl font-bold text-[#222222]">
+                Buyer Account
+              </h1>
+              <span className="text-[10px] uppercase tracking-wider font-bold bg-[#EBF3EF] text-[#1F4D3A] border border-[#1F4D3A]/20 px-2 py-0.5 rounded-[2px]">
+                Escrow Protected
               </span>
             </div>
-            <p className="text-xs text-charcoal-muted mt-0.5">
-              Escrow Protected Resale Orders • 5-Day Dispute Guarantee
+            <p className="text-xs text-[#666666]">
+              Verified Resale Orders • 5-Day Dispute Guarantee
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/browse"
-            className="text-xs bg-forest text-white px-4 py-2 rounded-full font-medium hover:bg-forest-hover transition-colors"
-          >
-            Shop Wardrobe
+        <div className="flex items-center gap-2.5">
+          <Link href="/browse">
+            <Button variant="outline" size="sm">
+              Explore Pieces
+            </Button>
           </Link>
-          <Link
-            href="/seller/onboarding"
-            className="text-xs border border-warm text-charcoal px-4 py-2 rounded-full font-medium hover:bg-[#FAF7F2] transition-colors"
-          >
-            Sell Clothes
+          <Link href="/seller/listings/new">
+            <Button variant="primary" size="sm">
+              Sell Pre-owned
+            </Button>
           </Link>
         </div>
       </div>
 
       {/* Navigation tabs */}
-      <div className="flex items-center gap-4 border-b border-warm text-sm font-medium pb-2">
-        <span className="text-forest border-b-2 border-forest pb-2 font-bold flex items-center gap-2">
-          <Package className="w-4 h-4" />
+      <div className="flex items-center gap-6 border-b border-[#E6E1D8] text-xs uppercase tracking-wider font-semibold">
+        <span className="text-[#1F4D3A] border-b-2 border-[#1F4D3A] pb-3 flex items-center gap-1.5 font-bold">
+          <Package className="w-3.5 h-3.5" />
           <span>My Orders ({myOrders.length})</span>
         </span>
-        <Link href="/wishlist" className="text-charcoal-muted hover:text-charcoal flex items-center gap-1.5 pb-2">
-          <Heart className="w-4 h-4" />
+        <Link href="/wishlist" className="text-[#666666] hover:text-[#222222] flex items-center gap-1.5 pb-3 transition-colors">
+          <Heart className="w-3.5 h-3.5" />
           <span>Saved Wishlist</span>
         </Link>
       </div>
@@ -82,13 +82,19 @@ export default function AccountPage() {
       {/* Orders List */}
       <div className="space-y-4">
         {myOrders.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-2xl border border-warm p-8 space-y-3">
-            <Package className="w-10 h-10 text-charcoal-muted mx-auto" />
-            <h3 className="font-serif-brand text-xl font-bold text-charcoal">No orders yet</h3>
-            <p className="text-xs text-charcoal-muted">Start building your mindful pre-loved capsule collection today.</p>
-            <Button variant="primary" onClick={() => (window.location.href = '/browse')}>
-              Explore Marketplace
-            </Button>
+          <div className="text-center py-16 bg-white border border-[#E0DCD3] p-8 space-y-3 rounded-sm">
+            <Package className="w-8 h-8 text-[#AAAAAA] mx-auto" />
+            <h3 className="font-serif-brand text-lg font-bold text-[#222222]">No orders placed yet</h3>
+            <p className="text-xs text-[#666666] max-w-sm mx-auto">
+              Browse authentic pre-owned Indian ethnic and contemporary silhouettes protected by platform escrow.
+            </p>
+            <div className="pt-2">
+              <Link href="/browse">
+                <Button variant="primary" size="md">
+                  Browse Collection
+                </Button>
+              </Link>
+            </div>
           </div>
         ) : (
           myOrders.map((ord) => {
@@ -99,26 +105,26 @@ export default function AccountPage() {
             return (
               <div
                 key={ord.id}
-                className="bg-white rounded-2xl border border-warm overflow-hidden shadow-xs hover:border-forest/40 transition-all"
+                className="bg-white border border-[#E0DCD3] overflow-hidden rounded-sm space-y-0"
               >
                 {/* Order Top Bar */}
-                <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between border-b border-warm bg-[#FAF7F2]/60 gap-3">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-bold text-charcoal">Order #{ord.id}</span>
+                <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#E6E1D8] bg-[#FAF7F2] gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-xs font-bold text-[#222222]">Order #{ord.id}</span>
                       <OrderStatusBadge status={ord.status} />
                     </div>
-                    <p className="text-xs text-charcoal-muted mt-0.5">
-                      Placed on {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • Paid ₹{ord.totalAmountPaid}
+                    <p className="text-[11px] text-[#666666]">
+                      Placed on {new Date(ord.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • Total ₹{ord.totalAmountPaid}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3">
                     <button
                       onClick={() => setExpandedOrderId(isExpanded ? null : ord.id)}
-                      className="text-xs text-forest hover:underline font-medium"
+                      className="text-xs uppercase tracking-wider font-semibold text-[#1F4D3A] hover:underline"
                     >
-                      {isExpanded ? 'Hide Tracking Timeline' : 'Track Order'}
+                      {isExpanded ? 'Hide Tracking' : 'Track Courier'}
                     </button>
                     {canRequestReturn && ord.status === 'delivered' && (
                       <Button
@@ -134,7 +140,7 @@ export default function AccountPage() {
 
                 {/* Product Detail Card */}
                 <div className="p-4 sm:p-5 flex gap-4 items-center">
-                  <div className="relative w-20 h-24 rounded-xl overflow-hidden bg-[#FAF7F2] border border-warm flex-shrink-0">
+                  <div className="relative w-16 h-20 bg-[#F5F2EC] border border-[#E0DCD3] flex-shrink-0 overflow-hidden">
                     <Image
                       src={ord.listing.media.frontPhoto}
                       alt={ord.listing.title}
@@ -142,32 +148,32 @@ export default function AccountPage() {
                       className="object-cover"
                     />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-serif-brand font-bold text-base text-charcoal truncate">
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <h3 className="font-serif-brand font-bold text-sm text-[#222222] truncate">
                       {ord.listing.title}
                     </h3>
-                    <p className="text-xs text-charcoal-muted mt-0.5">
+                    <p className="text-xs text-[#666666]">
                       Size: {ord.listing.size} • Condition: {ord.listing.condition}
                     </p>
-                    <div className="flex items-center gap-3 mt-2 text-xs">
-                      <span className="font-mono font-bold text-forest">₹{ord.itemPrice}</span>
-                      <span className="text-charcoal-light">•</span>
-                      <span className="text-charcoal-muted">Courier: {ord.courierName || 'NimbusPost Delhivery'}</span>
+                    <div className="flex items-center gap-3 pt-1 text-xs">
+                      <span className="font-mono font-bold text-[#1F4D3A]">₹{ord.itemPrice}</span>
+                      <span className="text-[#CCCCCC]">•</span>
+                      <span className="text-[#666666]">{ord.courierName || 'Delhivery Surface'}</span>
                       {ord.trackingNumber && (
                         <>
-                          <span className="text-charcoal-light">•</span>
-                          <span className="font-mono text-charcoal">{ord.trackingNumber}</span>
+                          <span className="text-[#CCCCCC]">•</span>
+                          <span className="font-mono text-[#222222] font-semibold">{ord.trackingNumber}</span>
                         </>
                       )}
                     </div>
                   </div>
                 </div>
 
-                {/* Expandable Order Timeline */}
+                {/* Tracking Timeline */}
                 {isExpanded && (
-                  <div className="p-4 sm:p-6 bg-[#FDFBF7] border-t border-warm">
-                    <h4 className="font-semibold text-xs uppercase tracking-wider text-charcoal mb-4">
-                      Live Delivery Progress
+                  <div className="p-5 sm:p-6 bg-[#FAF7F2] border-t border-[#E6E1D8]">
+                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#777777] mb-4">
+                      Courier Dispatch & Delivery Timeline
                     </h4>
                     <OrderTimeline
                       status={ord.status}
