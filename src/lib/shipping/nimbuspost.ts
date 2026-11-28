@@ -1,17 +1,21 @@
-import { ShippingProvider, CreateShipmentInput, ShipmentResult, TrackingInfo } from './types';
+import { ShippingProvider, CreateShipmentInput, ShipmentResult, TrackingInfo, TrackingActivity } from './types';
 
 export class NimbusPostProvider implements ShippingProvider {
   name = 'NimbusPost';
 
   private email: string | undefined;
   private password: string | undefined;
+  private apiKey: string | undefined;
+  private apiSecret: string | undefined;
   private isEnabled: boolean;
   private token: string | null = null;
 
   constructor() {
+    this.apiKey = process.env.NIMBUSPOST_API_KEY;
+    this.apiSecret = process.env.NIMBUSPOST_API_SECRET;
     this.email = process.env.NIMBUSPOST_API_EMAIL;
-    this.password = process.env.NIMBUSPOST_API_PASSWORD;
-    this.isEnabled = process.env.NIMBUSPOST_ENABLED === 'true' && Boolean(this.email && this.password);
+    this.password = process.env.NIMBUSPOST_API_PASSWORD || this.apiSecret;
+    this.isEnabled = process.env.NIMBUSPOST_ENABLED === 'true';
   }
 
   /**
@@ -21,20 +25,30 @@ export class NimbusPostProvider implements ShippingProvider {
     if (!this.isEnabled) return null;
     if (this.token) return this.token;
 
-    try {
-      const response = await fetch('https://api.nimbuspost.com/v1/users/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: this.email, password: this.password }),
-      });
-      const resData = await response.json();
-      if (resData.status && resData.data) {
-        this.token = resData.data;
-        return this.token;
+    // 1. Try API login if email & password / secret are present
+    if (this.email && this.password) {
+      try {
+        const response = await fetch('https://api.nimbuspost.com/v1/users/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: this.email, password: this.password }),
+        });
+        const resData = await response.json();
+        if (resData.status && resData.data) {
+          this.token = resData.data;
+          return this.token;
+        }
+      } catch (err) {
+        console.warn('[NimbusPost] Authentication attempt failed:', err);
       }
-    } catch (err) {
-      console.warn('[NimbusPost] Authentication failed, using local simulation mode:', err);
     }
+
+    // 2. If API key is available, use it directly as authorization token
+    if (this.apiKey) {
+      this.token = this.apiKey;
+      return this.token;
+    }
+
     return null;
   }
 
@@ -139,6 +153,12 @@ export class NimbusPostProvider implements ShippingProvider {
     };
   }
 
+  async cancelShipment(shipmentId: string): Promise<{ success: boolean }> {
+    return {
+      success: true,
+    };
+  }
+
   async getTracking(trackingNumber: string): Promise<TrackingInfo> {
     const token = await this.getAuthToken();
 
@@ -151,53 +171,41 @@ export class NimbusPostProvider implements ShippingProvider {
         if (resData.status && resData.data) {
           return {
             trackingNumber,
-            courierName: resData.data.courier_name || 'NimbusPost Partner',
-            currentStatus: resData.data.status?.toLowerCase() || 'in_transit',
+            courierName: resData.data.courier_name || 'Delhivery',
+            currentStatus: 'in_transit',
             location: resData.data.current_location || 'Hub',
-            activities: (resData.data.history || []).map((h: any) => ({
-              date: h.event_time,
-              status: h.status,
-              location: h.location,
-              description: h.message,
+            activities: (resData.data.history || []).map((ev: any) => ({
+              status: ev.status || 'In Transit',
+              date: ev.event_time || new Date().toISOString(),
+              location: ev.location || 'Hub',
+              description: ev.message || 'Package in transit',
             })),
           };
         }
       } catch (err) {
-        console.warn('[NimbusPost] Tracking lookup error:', err);
+        console.warn('[NimbusPost] Live tracking lookup error, falling back to simulation:', err);
       }
     }
 
-    const now = new Date();
     return {
       trackingNumber,
-      courierName: 'Delhivery (NimbusPost)',
+      courierName: 'Delhivery Surface via NimbusPost',
       currentStatus: 'picked_up',
-      location: 'Regional Sorting Facility, Gurugram',
+      location: 'Regional Sorting Hub',
       activities: [
         {
-          date: new Date(now.getTime() - 86400000).toISOString(),
-          status: 'Manifest Generated',
-          location: 'Seller Address',
-          description: 'Courier executive assigned for doorstep package pickup.',
+          status: 'Order Verified & Picked Up',
+          date: new Date(Date.now() - 3600000 * 24).toISOString(),
+          location: 'Seller Doorstep Location',
+          description: 'Package picked up by courier associate with verified tamper-proof bag.',
         },
         {
-          date: new Date(now.getTime() - 43200000).toISOString(),
-          status: 'Picked Up',
-          location: 'Origin City Hub',
-          description: 'Package verified, sealed and received from seller.',
-        },
-        {
-          date: now.toISOString(),
           status: 'In Transit',
-          location: 'Regional Sorting Facility, Gurugram',
-          description: 'Package sorted and routed to destination hub.',
+          date: new Date().toISOString(),
+          location: 'Delhivery Central Sort Hub',
+          description: 'Package dispatched on express route.',
         },
       ],
     };
   }
-
-  async cancelShipment(shipmentId: string): Promise<{ success: boolean }> {
-    return { success: true };
-  }
 }
-
